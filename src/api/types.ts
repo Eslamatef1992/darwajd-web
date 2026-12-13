@@ -1,0 +1,179 @@
+export type StockStatus = 'in' | 'low' | 'out';
+export type ShelfColor = 'novels' | 'poetry' | 'self_development' | 'english';
+
+export interface Book {
+  id: number;
+  title_ar: string;
+  title_en: string | null;
+  slug: string;
+  price: string;
+  sale_price: string | null;
+  final_price: string;
+  on_sale: boolean;
+  stock_status: StockStatus;
+  max_quantity: number;
+  cover_url: string | null;
+  format: string | null;
+  pages: number | null;
+  isbn: string | null;
+  author_id: number | null;
+  author_name: string | null;
+  author_slug: string | null;
+  category_id: number | null;
+  category_name: string | null;
+  category_slug: string | null;
+  shelf_color: ShelfColor | null;
+  rating: number | null;
+  review_count: number;
+  created_at: string;
+}
+
+export interface BookDetail extends Book {
+  description: string | null;
+  is_favourite: boolean;
+  related: Book[];
+}
+
+export interface Category {
+  id: number;
+  name_ar: string;
+  name_en: string | null;
+  slug: string;
+  shelf_color: ShelfColor;
+  banner_url: string | null;
+  book_count: number;
+}
+
+export interface Review {
+  id: number;
+  name: string;
+  rating: number;
+  body: string | null;
+  created_at: string;
+  book_title?: string;
+  book_slug?: string;
+}
+
+export interface Author {
+  id: number;
+  name_ar: string;
+  name_en: string | null;
+  slug: string;
+  bio: string | null;
+  photo_url: string | null;
+  books: Book[];
+  follower_count: number;
+  is_following: boolean;
+  reviews: Review[];
+}
+
+export interface StoreSettings {
+  store_name: string;
+  delivery_fee: string;
+  free_shipping_threshold: string;
+  whatsapp_number: string;
+  instagram_url: string;
+  governorates: { name: string; areas: string[] }[];
+}
+
+export interface Home {
+  new_arrivals: Book[];
+  bestsellers: Book[];
+  offers: Book[];
+  shelves: (Omit<Category, 'book_count'> & { books: Book[] })[];
+}
+
+export interface QuoteLine {
+  book_id: number;
+  title: string;
+  slug: string;
+  cover_url: string | null;
+  author_name: string | null;
+  unit_price: string;
+  original_price: string;
+  quantity: number;
+  line_total: string;
+  stock: number;
+  available: boolean;
+}
+
+export interface Quote {
+  lines: QuoteLine[];
+  unavailable: { book_id: number; reason: 'not_found' | 'out_of_stock' | 'not_enough_stock'; available: number }[];
+  subtotal: string;
+  discount: string;
+  delivery_fee: string;
+  free_shipping_threshold: string;
+  total: string;
+  coupon: { code: string; valid: boolean; reason?: string } | null;
+}
+
+export interface Customer {
+  id: number;
+  name: string | null;
+  email: string;
+  phone: string | null;
+}
+
+export interface Address {
+  id: number;
+  label: string | null;
+  governorate: string;
+  area: string;
+  block: string;
+  street: string;
+  avenue: string | null;
+  house: string;
+  floor: string | null;
+  flat: string | null;
+  notes: string | null;
+  is_default: boolean | number;
+}
+
+export type AddressInput = Omit<Address, 'id' | 'is_default'>;
+
+export type OrderStatus = 'pending_payment' | 'payment_failed' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded';
+export type PaymentMethod = 'knet' | 'cc' | 'apple-pay' | 'google-pay';
+
+export interface OrderSummary {
+  id: number;
+  number: string;
+  invoice_number: string | null;
+  status: OrderStatus;
+  total: string;
+  created_at: string;
+  item_count: number;
+  cover_url: string | null;
+}
+
+export interface Order {
+  number: string;
+  invoice_number: string | null;
+  status: OrderStatus;
+  payment_status: string;
+  payment_method: string | null;
+  subtotal: string;
+  discount: string;
+  delivery_fee: string;
+  total: string;
+  refunded_total: string;
+  coupon_code: string | null;
+  customer_name: string;
+  customer_phone: string;
+  customer_email: string;
+  shipping_address: AddressInput | null;
+  notes: string | null;
+  created_at: string;
+  items: { id: number; book_id: number | null; title: string; unit_price: string; quantity: number; line_total: string; cover_url: string | null; slug: string | null }[];
+  timeline: { to_status: string; created_at: string }[];
+  can_cancel: boolean;
+  can_retry_payment: boolean;
+}
+
+export interface AuthorSummary {
+  id: number;
+  name_ar: string;
+  slug: string;
+  photo_url: string | null;
+  book_count?: number;
+}
