@@ -1,5 +1,5 @@
 const BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
-import { t } from '../i18n';
+import { lang, t } from '../i18n';
 const TOKEN_KEY = 'darwajd.customer';
 
 export class ApiError extends Error {
@@ -41,12 +41,16 @@ export function qs(params: Query = {}): string {
 /** Calls the store API (`/api/store/...`). */
 export async function api<T>(path: string, opts: { method?: string; body?: unknown; query?: Query } = {}): Promise<T> {
   const token = tokenStore.get();
+  const method = opts.method ?? (opts.body ? 'POST' : 'GET');
   let res: Response;
   try {
     res = await fetch(`${BASE}/api/store${path}${qs(opts.query)}`, {
-      method: opts.method ?? (opts.body ? 'POST' : 'GET'),
+      method,
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        // Site language, so emails (sign-up, orders, payments) come in the customer's language first.
+        // Sent only on writes: those are preflighted already, so plain GETs stay fast.
+        ...(method !== 'GET' ? { 'X-Lang': lang } : {}),
         ...(opts.body && !(opts.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
       },
       body: opts.body instanceof FormData ? opts.body : opts.body ? JSON.stringify(opts.body) : undefined,
