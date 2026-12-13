@@ -37,7 +37,7 @@ function Hero({ book, others }: { book: Book & { description: string | null }; o
       <div className="container hero-inner">
         <div>
           <span className="eyebrow"><span className="lines" aria-hidden="true" /> إصدار هذا الأسبوع</span>
-          <h1 className={book.title_ar.length > 14 ? "long" : ""}><Link to={`/books/${book.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>{book.title_ar}</Link></h1>
+          <h1 className={book.title_ar.length > 22 ? "long" : ""}><Link to={`/books/${book.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>{book.title_ar}</Link></h1>
           {book.author_name && <div className="by">بقلم {book.author_name}</div>}
           {blurb && <p className="blurb">{blurb}</p>}
           <div className="buy">
@@ -73,28 +73,46 @@ function Hero({ book, others }: { book: Book & { description: string | null }; o
   );
 }
 
+/** Exported spine art from the design (count area cleared; the live count is drawn on top). Sizes at 0.67 of the export. */
+const spineArt: Record<string, { src: string; w: number; drop: number; countTop: string; tilt?: boolean }> = {
+  novels: { src: '/img/spine-novels.png', w: 210, drop: 56, countTop: '85.6%', tilt: true },
+  poetry: { src: '/img/spine-poetry.png', w: 157, drop: 19, countTop: '91.6%' },
+  self_development: { src: '/img/spine-self_development.png', w: 165, drop: 19, countTop: '92.4%' },
+  english: { src: '/img/spine-english.png', w: 153, drop: 19, countTop: '91.1%' },
+};
+
 /** "Wajd shelves": one spine per category on a blue shelf; hovering shows "browse". */
-function Shelves({ cats, leaning }: { cats: Category[]; leaning: Book[] }) {
+function Shelves({ cats }: { cats: Category[] }) {
   const heights = [420, 340, 390, 330];
   return (
     <section className="home-section paper">
       <div className="container">
-        <SectionHead title="رفوف وجد" sub="كل قسم كتاب على الرف، مرّر عليه ليظهر لك" />
+        <SectionHead title="رفوف وجد" sub="كل قسم كتاب على الرف… مرّر عليه ليظهر لك" to="/new" />
         <div className="spines">
-          {cats.map((c, i) => (
-            <Link key={c.id} to={`/shelves/${c.slug}`} className="spine" style={{ ['--shelf' as string]: `var(--shelf-${c.shelf_color})`, height: heights[i % 4] }}>
-              <span className="tip">تصفّح {shelfVerb[c.shelf_color] ?? c.name_ar} ←</span>
-              <span className="bands" aria-hidden="true" />
-              <b className={c.shelf_color === 'english' ? 'latin' : ''}>{c.shelf_color === 'english' ? 'English Books' : c.name_ar}</b>
-              <span className="bands" aria-hidden="true" />
-              <small className="num">{c.book_count} كتاب</small>
-            </Link>
-          ))}
-          {leaning.slice(0, 2).map((b, i) => (
-            <Link key={b.id} to={`/books/${b.slug}`} className={`lean ${i === 0 ? 'tilt' : ''}`} aria-label={b.title_ar}>
-              <Cover3D src={b.cover_url} title={b.title_ar} author={b.author_name} shelf={b.shelf_color} />
-            </Link>
-          ))}
+          {cats.map((c, i) => {
+            const art = spineArt[c.shelf_color];
+            const tip = <span className="tip">تصفّح {shelfVerb[c.shelf_color] ?? c.name_ar} ←</span>;
+            if (art) {
+              return (
+                <Link key={c.id} to={`/shelves/${c.slug}`} className={`spine-img ${art.tilt ? 'tilt' : ''}`} style={{ width: art.w, marginBottom: -art.drop }} aria-label={c.name_ar}>
+                  {tip}
+                  <img src={art.src} alt="" width={art.w} />
+                  <small className="num" style={{ top: art.countTop }}>{c.book_count} {c.book_count === 1 ? 'كتاب' : 'كتاباً'}</small>
+                </Link>
+              );
+            }
+            return (
+              <Link key={c.id} to={`/shelves/${c.slug}`} className="spine" style={{ ['--shelf' as string]: `var(--shelf-${c.shelf_color})`, height: heights[i % 4] }}>
+                {tip}
+                <span className="bands" aria-hidden="true" />
+                <b>{c.name_ar}</b>
+                <span className="bands" aria-hidden="true" />
+                <small className="num">{c.book_count} كتاب</small>
+              </Link>
+            );
+          })}
+          <Link to="/new" className="lean lake" aria-label="وصل حديثاً"><img src="/img/book-lake.png" alt="" /></Link>
+          <Link to="/new" className="lean coffee" aria-label="وصل حديثاً"><img src="/img/book-coffee.png" alt="" /></Link>
         </div>
         <div className="board" aria-hidden="true" />
       </div>
@@ -117,8 +135,8 @@ function BestCard({ book, rank }: { book: Book; rank: number }) {
             <Link to={`/books/${book.slug}`} className="btn btn-outline btn-sm">أعلمني عند التوفر</Link>
           ) : (
             <>
-              <Button size="sm" onClick={() => add(book, qty)}>أضف إلى السلة</Button>
               <QtyPill small value={qty} max={book.max_quantity || 1} onChange={setQty} />
+              <Button size="sm" onClick={() => add(book, qty)}>أضف إلى السلة</Button>
             </>
           )}
         </div>
@@ -137,7 +155,7 @@ function QuoteBand({ book }: { book: Book & { description: string | null } }) {
         <div>
           <span className="eyebrow">سطر من إصداراتنا</span>
           <blockquote>«{line}»</blockquote>
-          <div className="src">— من {book.category_name === 'شعر' || book.shelf_color === 'poetry' ? 'ديوان' : 'كتاب'} «{book.title_ar}»{book.author_name ? `، ${book.author_name}` : ''}</div>
+          <div className="src">— من {book.shelf_color === 'poetry' ? 'ديوان' : 'كتاب'} «{book.title_ar}»{book.author_name ? `، ${book.author_name}` : ''}</div>
           <Link to={`/books/${book.slug}`} className="btn btn-cream">تصفّح {book.shelf_color === 'poetry' ? 'الديوان' : 'الكتاب'}</Link>
         </div>
         <Link to={`/books/${book.slug}`} className="cv" aria-label={book.title_ar}><Cover3D src={book.cover_url} title={book.title_ar} author={book.author_name} shelf={book.shelf_color} /></Link>
@@ -153,7 +171,8 @@ function OffersShelf({ books }: { books: Book[] }) {
       <div className="container">
         <SectionHead title="عروض الرف" sub="خصومات على كتب اخترناها لك — انظر البطاقة تحت كل كتاب" to="/offers" />
         <div className="tag-shelf">
-          {books.slice(0, 5).map((b) => {
+          {[...books.slice(0, 5), ...Array(Math.max(0, 5 - books.length)).fill(null)].map((b: Book | null, i) => {
+            if (!b) return <div key={`empty-${i}`} aria-hidden="true"><div className="stand" /><div className="board" /></div>;
             const pct = Math.round((1 - Number(b.final_price) / Number(b.price)) * 100);
             return (
               <div key={b.id}>
@@ -190,7 +209,7 @@ export function Home() {
   return (
     <>
       <Hero book={h.featured} others={others.slice(0, 2)} />
-      {cats.data && cats.data.length > 0 && <Shelves cats={cats.data} leaning={others.slice(2, 4)} />}
+      {cats.data && cats.data.length > 0 && <Shelves cats={cats.data} />}
       {best.length > 0 && (
         <section className="home-section white">
           <div className="container">

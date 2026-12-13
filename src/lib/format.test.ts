@@ -3,7 +3,7 @@ import { addressLine, booksCount, kwd, localPhone } from './format';
 
 describe('format', () => {
   it('shows KWD with 3 decimals', () => {
-    expect(kwd('2.9')).toBe('2.900 د.ك');
+    expect(kwd('2.9')).toBe('\u20672.900 د.ك\u2069');
     expect(kwd(1234.5, false)).toBe('1,234.500');
   });
   it('builds a Kuwait address line', () => {

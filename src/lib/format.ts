@@ -1,10 +1,10 @@
 import type { AddressInput, OrderStatus, PaymentMethod } from '../api/types';
 
-/** KWD with 3 decimals, e.g. "2.900 د.ك". Values arrive from the API as strings. */
+/** KWD with 3 decimals, shown as "د.ك 2.900" (isolated so it reads the same in any text direction). Values arrive from the API as strings. */
 export function kwd(value: string | number | null | undefined, withUnit = true): string {
   const n = Number(value ?? 0);
   const s = n.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-  return withUnit ? `${s} د.ك` : s;
+  return withUnit ? `\u2067${s} د.ك\u2069` : s;
 }
 
 /** Fils (integer) helpers so cart maths stays exact. */

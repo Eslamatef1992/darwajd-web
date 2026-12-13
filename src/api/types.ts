@@ -18,9 +18,11 @@ export interface Book {
   isbn: string | null;
   author_id: number | null;
   author_name: string | null;
+  author_name_en?: string | null;
   author_slug: string | null;
   category_id: number | null;
   category_name: string | null;
+  category_name_en?: string | null;
   category_slug: string | null;
   shelf_color: ShelfColor | null;
   rating: number | null;

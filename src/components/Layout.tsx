@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from '../lib/queries';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -285,16 +286,14 @@ function Footer() {
             <ul>
               <li><Link to={customer ? '/account/orders' : '/login?next=/account/orders'}>أين طلبي؟</Link></li>
               <li><Link to="/pages/shipping">التوصيل</Link></li>
-              <li><Link to="/pages/returns">الاستبدال والاسترجاع</Link></li>
               <li><Link to="/contact#faq">الأسئلة الأكثر شيوعاً</Link></li>
             </ul>
           </div>
           <div>
             <h4>تواصل معنا</h4>
             <ul>
-              {s?.whatsapp_number && <li><a href={wa ?? '#'} target="_blank" rel="noreferrer" className="num">{s.whatsapp_number}</a></li>}
-              {s?.instagram_url && <li><a href={s.instagram_url} target="_blank" rel="noreferrer">إنستغرام</a></li>}
-              <li><Link to="/contact">راسلنا</Link></li>
+              {s?.whatsapp_number && <li><a href={wa ?? '#'} target="_blank" rel="noreferrer" className="num" dir="ltr">{s.whatsapp_number.replace(/^\+?965(\d{4})(\d{4})$/, "+965 $1 $2")}</a></li>}
+              <li><a href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</a></li>
               <li>الكويت</li>
             </ul>
           </div>

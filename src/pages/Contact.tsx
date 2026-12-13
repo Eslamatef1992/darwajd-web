@@ -5,10 +5,8 @@ import { ApiError, api } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { Icon, WhatsAppIcon } from '../components/icons';
 import { Button, useTitle } from '../components/ui';
-import { useSettings, whatsappLink } from '../lib/queries';
+import { CONTACT_EMAIL, useSettings, whatsappLink } from '../lib/queries';
 
-/** Public mailbox shown on the email card. Confirm with the client before launch. */
-const CONTACT_EMAIL = 'info@darwajd.com';
 const MAX = 1000;
 
 const topics = [

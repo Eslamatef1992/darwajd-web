@@ -25,3 +25,6 @@ export function useDebounced<T>(value: T, ms = 250): T {
   }, [value, ms]);
   return v;
 }
+
+/** Public mailbox (from the design). */
+export const CONTACT_EMAIL = 'info@wajd.com.kw';
