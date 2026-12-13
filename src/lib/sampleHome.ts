@@ -62,3 +62,56 @@ export const sampleCounts: Record<string, number> = { novels: 312, poetry: 96, s
 
 /** Link for a book card: samples open the full list. */
 export const bookHref = (b: Book) => (b.sample ? '/books' : `/books/${b.slug}`);
+
+type Row = [ar: string, en: string, cover: string, price: string, author: [string, string], sale?: string, extra?: Partial<Book>];
+const rows: Record<ShelfColor, Row[]> = {
+  novels: [
+    ['ليل الكويت الطويل', 'The Long Kuwaiti Night', 'city', '2.900', ['خالد البدر', 'Khaled Al-Badr']],
+    ['ظلال المدينة القديمة', 'Shadows of the Old City', 'alley', '3.500', ['سارة العنزي', 'Sara Al-Enezi']],
+    ['حين يعود المطر', 'When the Rain Returns', 'rain', '5.000', ['دينا المطيري', 'Dina Al-Mutairi'], '3.750'],
+    ['بيت على السيف', 'A House on the Shore', 'dhow', '3.250', ['منيرة الحربي', 'Munira Al-Harbi'], '2.440'],
+    ['قهوة العصر', 'Afternoon Coffee', 'coffee', '2.500', ['حصة العتيبي', 'Hessa Al-Otaibi'], '2.000'],
+    ['طريق الجهراء', 'The Jahra Road', 'path', '3.900', ['ناصر الفيلكاوي', 'Nasser Al-Failakawi'], undefined, { stock_status: 'out' }],
+    ['آخر رسالة', 'The Last Letter', 'sunset', '2.750', ['دانة القطان', 'Dana Al-Qattan']],
+    ['ضباب الصبح', 'Morning Mist', 'lake', '3.100', ['بدر المطوع', 'Bader Al-Mutawa'], '2.325'],
+  ],
+  poetry: [
+    ['رسائل إلى الصباح', 'Letters to the Morning', 'sunset', '3.100', ['مريم الشمري', 'Maryam Al-Shammari'], undefined, { sample_badge: 'new' }],
+    ['بحر بلا شاطئ', 'A Sea Without a Shore', 'dhow', '2.750', ['يوسف الكندري', 'Yousef Al-Kandari'], undefined, { sample_badge: 'best' }],
+    ['ضوء على الماء', 'Light on the Water', 'city', '2.900', ['نوف الصباح', 'Nouf Al-Sabah']],
+    ['مطر الشتاء', 'Winter Rain', 'rain', '3.400', ['دانة القطان', 'Dana Al-Qattan'], '2.550'],
+    ['أزقّة الحنين', 'Alleys of Longing', 'alley', '2.600', ['سالم الرشيد', 'Salem Al-Rasheed']],
+    ['دلّة وفنجان', 'A Pot and a Cup', 'coffee', '2.250', ['حصة العتيبي', 'Hessa Al-Otaibi']],
+    ['ضفاف هادئة', 'Quiet Banks', 'lake', '3.000', ['بدر المطوع', 'Bader Al-Mutawa'], undefined, { stock_status: 'out' }],
+    ['خطى المساء', 'Evening Steps', 'path', '2.800', ['منيرة الحربي', 'Munira Al-Harbi']],
+  ],
+  self_development: [
+    ['خطوة كل يوم', 'A Step Every Day', 'path', '4.200', ['فهد الرشيدي', 'Fahad Al-Rashidi'], undefined, { sample_badge: 'best' }],
+    ['هدوء العقل', 'A Calm Mind', 'lake', '4.400', ['ريم المطيري', 'Reem Al-Mutairi'], '3.300'],
+    ['دفتر التأملات', 'The Reflections Notebook', 'coffee', '3.600', ['عبدالله الصالح', 'Abdullah Al-Saleh'], '2.700'],
+    ['صباح جديد', 'A New Morning', 'sunset', '3.900', ['نور العنزي', 'Noor Al-Enezi'], undefined, { sample_badge: 'new' }],
+    ['ضوء في المدينة', 'Light in the City', 'city', '4.000', ['خالد البدر', 'Khaled Al-Badr']],
+    ['بعد المطر', 'After the Rain', 'rain', '3.500', ['دينا المطيري', 'Dina Al-Mutairi'], undefined, { stock_status: 'out' }],
+    ['أبحر بهدوء', 'Sail Calmly', 'dhow', '3.750', ['يوسف القطان', 'Yousef Al-Qattan']],
+    ['عادات صغيرة', 'Small Habits', 'alley', '3.250', ['سارة العنزي', 'Sara Al-Enezi']],
+  ],
+  english: [
+    ['The Long Kuwaiti Night', 'The Long Kuwaiti Night', 'city', '3.900', ['Khaled Al-Badr', 'Khaled Al-Badr'], undefined, { sample_badge: 'new' }],
+    ['The Pearl Diver', 'The Pearl Diver', 'alley', '4.000', ['Fatma Al-Sabah', 'Fatma Al-Sabah'], undefined, { sample_badge: 'best' }],
+    ['Letters from Failaka', 'Letters from Failaka', 'rain', '4.250', ['Yousef Al-Qattan', 'Yousef Al-Qattan']],
+    ['Salt and Saffron', 'Salt and Saffron', 'dhow', '3.900', ['Reem Al-Mutairi', 'Reem Al-Mutairi']],
+    ['The Last Dhow', 'The Last Dhow', 'coffee', '4.500', ['Ahmad Al-Shatti', 'Ahmad Al-Shatti']],
+    ['Desert Lights', 'Desert Lights', 'path', '3.750', ['Noor Al-Enezi', 'Noor Al-Enezi'], undefined, { stock_status: 'out' }],
+    ['A House by the Sea', 'A House by the Sea', 'sunset', '4.000', ['Munira Al-Harbi', 'Munira Al-Harbi']],
+    ['Small Habits, Big Days', 'Small Habits, Big Days', 'lake', '3.500', ['Abdullah Al-Saleh', 'Abdullah Al-Saleh']],
+  ],
+};
+
+/** Eight design sample books for a category page that has no books yet. */
+export function sampleShelf(shelf: ShelfColor): Book[] {
+  return rows[shelf].map(([ar, en, cover, price, author, sale, extra]) =>
+    book(ar, en, cover, price, shelf, author, sale ? { sale_price: sale, final_price: sale, on_sale: true, ...extra } : extra));
+}
+
+/** Default banner photo per category (bundled); an image uploaded in admin replaces it. */
+export const defaultBanner = (shelf: ShelfColor | null | undefined) => (shelf ? `/img/banners/${shelf}.jpg` : null);

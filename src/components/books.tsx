@@ -112,32 +112,38 @@ export function QtyPill({ value, max, onChange, small }: { value: number; max: n
 /** A book standing on the blue shelf, with its details under the board. */
 export function BookCard({ book, badge }: { book: Book; badge?: string }) {
   const { add } = useCart();
+  const navigate = useNavigate();
+  const href = book.sample ? '/books' : `/books/${book.slug}`;
+  const out = book.stock_status === 'out';
+  const tag = book.sample_badge === 'best' ? t('الأكثر مبيعاً') : book.sample_badge === 'new' ? t('جديد') : badge;
   return (
-    <article className="shelf-card" style={shelfVar(book.shelf_color)}>
+    <article className={`shelf-card ${out ? 'out' : ''}`} style={shelfVar(book.shelf_color)}>
       <div className="stand">
-        <Link to={`/books/${book.slug}`} aria-label={loc(book.title_ar, book.title_en)}><Cover3D src={book.cover_url} title={loc(book.title_ar, book.title_en)} author={loc(book.author_name, book.author_name_en)} shelf={book.shelf_color} /></Link>
+        <Link to={href} aria-label={loc(book.title_ar, book.title_en)}><Cover3D src={book.cover_url} title={loc(book.title_ar, book.title_en)} author={loc(book.author_name, book.author_name_en)} shelf={book.shelf_color} /></Link>
       </div>
       <div className="board" aria-hidden="true" />
       <div className="info">
-        {badge && <span className="small" style={{ color: 'var(--blue-600)', fontWeight: 500 }}>{badge}</span>}
-        {book.stock_status === 'out' && <span className="soldout">{t('نفدت الكمية')}</span>}
-        {book.category_name && <span className="cat">{loc(book.category_name, book.category_name_en)}</span>}
-        <Link to={`/books/${book.slug}`} className="title">{loc(book.title_ar, book.title_en)}</Link>
-        {book.author_name && (book.author_slug ? <Link to={`/authors/${book.author_slug}`} className="author">{loc(book.author_name, book.author_name_en)}</Link> : <span className="author">{loc(book.author_name, book.author_name_en)}</span>)}
+        <div className="tags">
+          {out ? <span className="badge soldout">{t('نفدت الكمية')}</span>
+            : tag && <span className={`badge ${book.sample_badge === 'best' ? 'best' : 'new'}`}>{tag}</span>}
+        </div>
+        {book.category_name && <span className={`cat ${book.shelf_color === 'english' ? 'latin' : ''}`}>{book.shelf_color === 'english' ? 'English Books' : loc(book.category_name, book.category_name_en)}</span>}
+        <Link to={href} className="title">{loc(book.title_ar, book.title_en)}</Link>
+        {book.author_name && (book.author_slug && !book.sample ? <Link to={`/authors/${book.author_slug}`} className="author">{loc(book.author_name, book.author_name_en)}</Link> : <span className="author">{loc(book.author_name, book.author_name_en)}</span>)}
         <SalePrice book={book} />
         <div className="actions">
-          {book.stock_status === 'out'
-            ? <Link to={`/books/${book.slug}`} className="btn btn-outline btn-sm"><Icon name="bell" size={16} /> {t('أعلمني عند التوفر')}</Link>
-            : <Button size="sm" onClick={() => add(book)}><Icon name="bag" size={16} /> {t('أضف إلى السلة')}</Button>}
-          <HeartButton bookId={book.id} />
+          {out
+            ? <Link to={href} className="btn btn-outline btn-sm"><Icon name="bell" size={16} /> {t('نبهني عند التوفّر')}</Link>
+            : <Button size="sm" onClick={() => (book.sample ? navigate('/books') : add(book))}><Icon name="bag" size={16} /> {t('أضف إلى السلة')}</Button>}
+          {book.sample ? <Link to="/books" className="heart-btn" aria-label={t('المفضلة')}><Icon name="heart" size={18} /></Link> : <HeartButton bookId={book.id} />}
         </div>
       </div>
     </article>
   );
 }
 
-export function BookGrid({ books, badge }: { books: Book[]; badge?: (b: Book) => string | undefined }) {
-  return <div className="shelf-grid">{books.map((b) => <BookCard key={b.id} book={b} badge={badge?.(b)} />)}</div>;
+export function BookGrid({ books, badge, board }: { books: Book[]; badge?: (b: Book) => string | undefined; board?: string }) {
+  return <div className={`shelf-grid ${board ? 'tinted' : ''}`} style={board ? { ['--board' as string]: board } : undefined}>{books.map((b) => <BookCard key={b.id} book={b} badge={badge?.(b)} />)}</div>;
 }
 
 export function BookGridSkeleton({ n = 8 }: { n?: number }) {

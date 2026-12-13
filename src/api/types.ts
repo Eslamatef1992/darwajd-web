@@ -30,6 +30,8 @@ export interface Book {
   created_at: string;
   /** Design sample shown while the shop has no books yet; not orderable. */
   sample?: boolean;
+  /** Badge drawn on sample books (design only). */
+  sample_badge?: 'new' | 'best';
 }
 
 export interface BookDetail extends Book {
