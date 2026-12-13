@@ -117,7 +117,7 @@ function Shelves({ cats, sample }: { cats: Category[]; sample: boolean }) {
             const tip = <span className="tip">{t('تصفّح')} {shelfVerb[c.shelf_color] ?? loc(c.name_ar, c.name_en)} <Icon name="arrow" size={14} /></span>;
             if (art) {
               return (
-                <Link key={c.id} to={`/shelves/${c.slug}`} className={`spine-img ${art.tilt ? 'tilt' : ''}`} style={{ width: art.w, marginBottom: -art.drop }} aria-label={loc(c.name_ar, c.name_en)}>
+                <Link key={c.id} to={`/shelves/${c.slug}`} className={`spine-img ${art.tilt ? 'tilt' : ''}`} style={{ ['--w' as string]: art.w, ['--drop' as string]: art.drop }} aria-label={loc(c.name_ar, c.name_en)}>
                   {tip}
                   <img src={art.src} alt="" width={art.w} />
                   <small className="num" style={{ top: art.countTop }}>{count(c)} {count(c) === 1 ? t('كتاب') : t('كتاباً')}</small>

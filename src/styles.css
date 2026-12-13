@@ -488,11 +488,11 @@ main { min-height: 60vh; }
 .spine small { font-size: 10px; opacity: .7; }
 .spine .tip { position: absolute; top: -52px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: var(--r-full); padding: 6px 16px; font-size: 13px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; }
 .spine:hover .tip, .spine:focus-visible .tip, .spine:first-child .tip { opacity: 1; }
-.spine-img { position: relative; flex: none; display: block; transition: transform .25s; text-decoration: none !important; }
+.spine-img { position: relative; flex: none; display: block; width: calc(var(--w) * var(--sc, 1) * 1px); margin-bottom: calc(var(--drop) * var(--sc, 1) * -1px); transition: transform .25s; text-decoration: none !important; }
 .spine-img img { display: block; width: 100%; max-width: none; height: auto; }
-.spine-img + .spine-img { margin-inline-start: -15px; }
-.spine-img.tilt + .spine-img { margin-inline-start: -41px; }
-.spines:has(.spine-img.tilt:first-child) { padding-inline-start: 32px; }
+.spine-img + .spine-img { margin-inline-start: calc(-15px * var(--sc, 1)); }
+.spine-img.tilt + .spine-img { margin-inline-start: calc(-41px * var(--sc, 1)); }
+.spines:has(.spine-img.tilt:first-child) { padding-inline-start: calc(32px * var(--sc, 1)); }
 .spine-img:hover, .spine-img:focus-visible { transform: translateY(-14px); }
 .spine-img small { position: absolute; left: 0; right: 0; padding-left: 14px; text-align: center; color: var(--cream-200); font-size: 11px; opacity: .85; transform: translateY(-50%); }
 .spine-img.tilt small { transform: translateY(-50%) rotate(-4deg); padding-left: 12px; }
@@ -1038,4 +1038,37 @@ html, body { overflow-x: hidden; }
   .hero h1 { line-height: 1.25; }
   .cart-item > b { font-size: 14px; white-space: nowrap; }
   .wa-float { width: 48px; height: 48px; bottom: 16px; inset-inline-end: 16px; }
+}
+
+/* Phones: spine shelf scaled to the screen, compact offers shelf, tighter spacing */
+@media (max-width: 860px) {
+  .spines:has(.spine-img) { --sc: .62; min-height: 0; padding-top: 52px; overflow: visible; justify-content: center; }
+  .spine-img small { font-size: 9px; }
+  .tag-shelf { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 46%; row-gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 16px; }
+  .tag-shelf::-webkit-scrollbar { display: none; }
+  .tag-shelf > div { scroll-snap-align: start; }
+  .tag-shelf > [aria-hidden]:nth-child(n+3) { display: none; }
+  .tag-shelf .stand { height: 200px; padding: 0 18%; }
+  .price-tag { width: auto; max-width: 150px; margin-top: 30px; padding: 22px 10px 12px; }
+  .price-tag::before { top: -30px; height: 30px; }
+  .price-tag .pct { font-size: 24px; }
+  .price-tag .now { font-size: 18px; }
+}
+@media (max-width: 480px) {
+  .spines:has(.spine-img) { --sc: .46; padding-top: 44px; }
+  .spine-img .tip { top: -44px; padding: 5px 12px; font-size: 12px; }
+  .home-section { padding: 40px 0; }
+  .sec-head { margin-bottom: 24px; }
+  .shelf-grid { margin-top: 28px; row-gap: 32px; }
+  .shelf-card .stand { height: 180px; }
+  .fan { height: 270px; }
+  .fan .main { width: 160px; }
+  .fan .back-l, .fan .back-r { width: 118px; }
+  .hero .hero-inner { padding-top: 24px; padding-bottom: 100px; }
+  .quote-band .container { padding: 40px 16px; }
+  .quote-band blockquote { font-size: 24px; line-height: 1.6; margin: 12px 0; }
+  .quote-band .cv { width: 120px; }
+  .best-grid { gap: 14px; }
+  .best-card { grid-template-columns: 84px minmax(0, 1fr) !important; padding: 18px; gap: 14px; min-height: 0; }
+  .best-card h3 { font-size: 19px; line-height: 28px; }
 }
