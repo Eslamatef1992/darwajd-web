@@ -6,7 +6,7 @@ import type { Author, AuthorSummary, Book, Category } from '../api/types';
 import { useFollow } from '../components/social';
 import { BookGrid, BookGridSkeleton } from '../components/books';
 import { Crumbs, Empty, ErrorState, NotFoundBlock, Spinner, useTitle } from '../components/ui';
-import { booksCount } from '../lib/format';
+import { bookDiscount, booksCount } from '../lib/format';
 import { useCategories } from '../lib/queries';
 import { defaultBanner, sampleShelf } from '../lib/sampleHome';
 import { Icon } from '../components/icons';
@@ -118,7 +118,7 @@ export function Listing({ kind }: { kind: Kind }) {
   const total = sample ? list.length : books.data?.pages[0]?.total ?? 0;
   const copy = category ? shelfCopy[category.shelf_color] : undefined;
   const unit = copy?.unit ?? t('كتاب');
-  const maxPct = kind === 'offers' ? Math.max(0, ...list.map((b) => Math.round((1 - Number(b.final_price) / Number(b.price)) * 100))) : 0;
+  const maxPct = kind === 'offers' ? Math.max(0, ...list.map((b) => bookDiscount(b))) : 0;
   const authorOptions = [{ id: '', label: t('الكل') }, ...(authors.data ?? []).map((a) => ({ id: a.slug, label: loc(a.name_ar, a.name_en) }))];
 
   return (

@@ -10,6 +10,7 @@ import { Icon } from '../components/icons';
 import { Button, ErrorState, Input, Pagination, Spinner, useTitle, useToast } from '../components/ui';
 import { Initial, LoginToReview, ReviewCard, ReviewModal, StarRow, useFollow } from '../components/social';
 import { isEn, t, loc } from '../i18n';
+import { bookOnSale } from '../lib/format';
 
 const nf = new Intl.NumberFormat('en-US');
 
@@ -143,7 +144,7 @@ export function BookPage() {
         <div><BookCover src={b.cover_url} title={loc(b.title_ar, b.title_en)} shelf={b.shelf_color} /></div>
         <div className="book-info">
           <div className="row wrap" style={{ gap: 6, marginBottom: 6 }}>
-            {b.on_sale && <span className="badge badge-red">{t('خصم')}</span>}
+            {bookOnSale(b) && <span className="badge badge-red">{t('خصم')}</span>}
             {b.category_name && <span className="badge badge-blue">{loc(b.category_name, b.category_name_en)}</span>}
           </div>
           <h1>{loc(b.title_ar, b.title_en)}</h1>

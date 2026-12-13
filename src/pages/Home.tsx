@@ -7,7 +7,7 @@ import { useCart } from '../cart/CartContext';
 import { Cover3D, QtyPill, shelfName } from '../components/books';
 import { Icon } from '../components/icons';
 import { Button, ErrorState, Spinner, useTitle } from '../components/ui';
-import { bookPrice } from '../lib/format';
+import { bookDiscount, bookPrice } from '../lib/format';
 import { useCategories } from '../lib/queries';
 import { bookHref, sampleCounts, sampleHome } from '../lib/sampleHome';
 import { isEn, loc, t } from '../i18n';
@@ -209,14 +209,14 @@ function OffersShelf({ books }: { books: Book[] }) {
         <div className="tag-shelf">
           {[...books.slice(0, 5), ...Array(Math.max(0, 5 - books.length)).fill(null)].map((b: Book | null, i) => {
             if (!b) return <div key={`empty-${i}`} aria-hidden="true"><div className="stand" /><div className="board" /></div>;
-            const pct = Math.round((1 - Number(b.final_price) / Number(b.price)) * 100);
+            const pct = bookDiscount(b);
             return (
               <div key={b.id}>
                 <div className="stand"><Link to={bookHref(b)} aria-label={loc(b.title_ar, b.title_en)}><Cover3D src={b.cover_url} title={loc(b.title_ar, b.title_en)} shelf={b.shelf_color} /></Link></div>
                 <div className="board" aria-hidden="true" />
                 <div className="price-tag">
                   {pct > 0 && <div className="pct">-{pct}%</div>}
-                  {b.on_sale && <div className="was num">{bookPrice(b, 'regular')}</div>}
+                  {pct > 0 && <div className="was num">{bookPrice(b, 'regular')}</div>}
                   <div className="now num">{bookPrice(b)}</div>
                   <div className="t">{loc(b.title_ar, b.title_en)}</div>
                   {b.stock_status !== 'out' && <button type="button" onClick={() => add(b)}><Icon name="bag" size={14} /> {t('أضف إلى السلة')}</button>}

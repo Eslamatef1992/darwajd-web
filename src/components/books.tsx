@@ -5,7 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 import { Icon } from './icons';
 import type { Book, StockStatus } from '../api/types';
 import { useCart } from '../cart/CartContext';
-import { bookPrice } from '../lib/format';
+import { bookDiscount, bookOnSale, bookPrice } from '../lib/format';
 import { Button, useToast } from './ui';
 import { t, loc } from '../i18n';
 
@@ -21,7 +21,7 @@ export function Price({ book, large }: { book: Book; large?: boolean }) {
   return (
     <span className={`price ${large ? 'lg' : ''}`}>
       <span className="now num">{bookPrice(book)}</span>
-      {book.on_sale && <span className="was num">{bookPrice(book, 'regular')}</span>}
+      {bookOnSale(book) && <span className="was num">{bookPrice(book, 'regular')}</span>}
     </span>
   );
 }
@@ -67,11 +67,11 @@ export function Cover3D({ src, title, shelf, author, className = '' }: { src?: s
 }
 
 export function SalePrice({ book }: { book: Book }) {
-  const pct = book.on_sale ? Math.round((1 - Number(book.final_price) / Number(book.price)) * 100) : 0;
+  const pct = bookDiscount(book);
   return (
-    <div className={`sale-price ${book.on_sale ? 'on' : ''}`}>
+    <div className={`sale-price ${pct > 0 ? 'on' : ''}`}>
       <span className="now num">{bookPrice(book)}</span>
-      {book.on_sale && <><span className="was num">{bookPrice(book, 'regular')}</span><span className="off num">-{pct}%</span></>}
+      {pct > 0 && <><span className="was num">{bookPrice(book, 'regular')}</span><span className="off num">-{pct}%</span></>}
     </div>
   );
 }

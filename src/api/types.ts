@@ -29,6 +29,8 @@ export interface Book {
   review_count: number;
   /** Regular price per GCC currency set by the admin, e.g. { SAR: "45.000" }; others are converted from KWD. */
   country_prices?: Record<string, string>;
+  /** Sale price per GCC currency, only where below that country's regular price. */
+  country_sale_prices?: Record<string, string>;
   is_bestseller?: boolean;
   is_new_arrival?: boolean;
   is_offer?: boolean;

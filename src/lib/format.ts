@@ -10,18 +10,38 @@ export function kwd(value: string | number | null | undefined, withUnit = true):
   return money(value, country.code, withUnit);
 }
 
-type Priced = { price: string; final_price: string; on_sale?: boolean; country_prices?: Record<string, string> };
+type Priced = { price: string; final_price: string; on_sale?: boolean; country_prices?: Record<string, string>; country_sale_prices?: Record<string, string> };
+
+/** The admin's own regular / sale price for the visitor's country, when set (else null: convert from KWD). */
+function localPrices(b: Priced): { regular: number; sale: number | null } | null {
+  if (country.code === 'KW') return null;
+  const regular = Number(b.country_prices?.[country.currency]);
+  if (!(regular > 0)) return null;
+  const sale = Number(b.country_sale_prices?.[country.currency]);
+  return { regular, sale: sale > 0 && sale < regular ? sale : null };
+}
+
+/** True when the book is discounted in the visitor's country. */
+export function bookOnSale(b: Priced): boolean {
+  const l = localPrices(b);
+  return l ? l.sale !== null : !!b.on_sale && Number(b.final_price) < Number(b.price);
+}
+
+/** Discount in % for the visitor's country (0 when not on sale). */
+export function bookDiscount(b: Priced): number {
+  if (!bookOnSale(b)) return 0;
+  const l = localPrices(b);
+  return l ? Math.round((1 - l.sale! / l.regular) * 100) : Math.round((1 - Number(b.final_price) / Number(b.price)) * 100);
+}
 
 /**
- * A book's price in the visitor's currency. Uses the admin's own price for that country when set
- * (scaled by the same discount when the book is on sale), otherwise converts the KWD price.
+ * A book's price in the visitor's currency. Uses the admin's own price (and sale price) for that
+ * country when set, otherwise converts the KWD price with the currency rates.
  */
 export function bookPrice(b: Priced, which: 'final' | 'regular' = 'final'): string {
-  const local = country.code === 'KW' ? undefined : b.country_prices?.[country.currency];
-  if (!local || !(Number(local) > 0)) return kwd(which === 'final' ? b.final_price : b.price);
-  let n = Number(local);
-  if (which === 'final' && Number(b.price) > 0 && Number(b.final_price) < Number(b.price)) n = n * (Number(b.final_price) / Number(b.price));
-  return amount(n, country);
+  const l = localPrices(b);
+  if (!l) return kwd(which === 'final' ? b.final_price : b.price);
+  return amount(which === 'final' && l.sale !== null ? l.sale : l.regular, country);
 }
 
 function amount(n: number, c: (typeof countries)[number]): string {
