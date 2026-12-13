@@ -24,11 +24,11 @@ const sortOptions = [
 
 type Kind = 'shelf' | 'all' | 'bestsellers' | 'new' | 'offers' | 'search';
 
-const fixed: Record<Exclude<Kind, 'shelf' | 'search'>, { title: string; sub: string; eyebrow: string; sort: string; offers?: boolean }> = {
+const fixed: Record<Exclude<Kind, 'shelf' | 'search'>, { title: string; sub: string; eyebrow: string; sort: string; flag?: 'bestseller' | 'new' | 'offer' }> = {
   all: { title: t('كل الكتب'), eyebrow: t('مكتبة وجد'), sub: t('كل ما على رفوفنا من روايات وشعر وتطوير ذات وكتب إنجليزية.'), sort: 'newest' },
-  bestsellers: { title: t('الأكثر مبيعاً'), eyebrow: t('يُحدَّث أسبوعيًا'), sub: t('الكتب الأكثر طلبًا هذا الشهر. الترتيب حسب المبيعات الفعلية في وجد، وآخر تحديث يوم الأحد.'), sort: 'bestsellers' },
-  new: { title: t('وصل حديثاً'), eyebrow: t('آخر إصدارات وجد'), sub: t('كتب صدرت خلال آخر 60 يومًا. ولكي لا يفوتك الجديد، تابع الكتّاب الذين تحبهم وسنُعلمك فور صدور أي جديد لهم.'), sort: 'newest' },
-  offers: { title: t('العروض'), eyebrow: t('لفترة محدودة'), sub: t('كتب مختارة بأسعار مخفّضة، اطلبها قبل أن تنفد.'), sort: 'newest', offers: true },
+  bestsellers: { title: t('الأكثر مبيعاً'), eyebrow: t('يُحدَّث أسبوعيًا'), sub: t('الكتب الأكثر طلبًا هذا الشهر. الترتيب حسب المبيعات الفعلية في وجد، وآخر تحديث يوم الأحد.'), sort: 'bestsellers', flag: 'bestseller' },
+  new: { title: t('وصل حديثاً'), eyebrow: t('آخر إصدارات وجد'), sub: t('كتب صدرت خلال آخر 60 يومًا. ولكي لا يفوتك الجديد، تابع الكتّاب الذين تحبهم وسنُعلمك فور صدور أي جديد لهم.'), sort: 'newest', flag: 'new' },
+  offers: { title: t('العروض'), eyebrow: t('لفترة محدودة'), sub: t('كتب مختارة بأسعار مخفّضة، اطلبها قبل أن تنفد.'), sort: 'newest', flag: 'offer' },
 };
 
 /** Banner copy and colour per shelf, as in the design. */
@@ -94,7 +94,7 @@ export function Listing({ kind }: { kind: Kind }) {
     queryKey: ['books', kind, catSlug, q, sort, author],
     initialPageParam: 1,
     queryFn: ({ pageParam }) => api<Page<Book>>('/books', {
-      query: { category: catSlug, search: kind === 'search' ? q : undefined, offers: preset?.offers, sort, page: pageParam, pageSize: PAGE_SIZE, authors: author || undefined },
+      query: { category: catSlug, search: kind === 'search' ? q : undefined, flag: preset?.flag, sort, page: pageParam, pageSize: PAGE_SIZE, authors: author || undefined },
     }),
     getNextPageParam: (last) => (last.page * last.pageSize < last.total ? last.page + 1 : undefined),
     enabled: kind !== 'search' || q.length > 0,

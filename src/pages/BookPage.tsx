@@ -150,7 +150,7 @@ export function BookPage() {
           {b.title_en && <div className="muted" dir="ltr" style={{ textAlign: 'right' }}>{b.title_en}</div>}
           {b.author_name && <div className="by">{t('تأليف')} {b.author_slug ? <Link to={`/authors/${b.author_slug}`}>{loc(b.author_name, b.author_name_en)}</Link> : b.author_name}</div>}
           {b.review_count > 0 && <a href="#reviews"><Stars value={b.rating} count={b.review_count} /></a>}
-          <div style={{ marginTop: 16 }}><Price price={b.price} finalPrice={b.final_price} onSale={b.on_sale} large /></div>
+          <div style={{ marginTop: 16 }}><Price book={b} large /></div>
           <StockStatusLabel status={b.stock_status} />
 
           {b.stock_status === 'out' ? (

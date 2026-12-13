@@ -27,6 +27,11 @@ export interface Book {
   shelf_color: ShelfColor | null;
   rating: number | null;
   review_count: number;
+  /** Regular price per GCC currency set by the admin, e.g. { SAR: "45.000" }; others are converted from KWD. */
+  country_prices?: Record<string, string>;
+  is_bestseller?: boolean;
+  is_new_arrival?: boolean;
+  is_offer?: boolean;
   created_at: string;
   published_year?: number | null;
   /** Design sample shown while the shop has no books yet; not orderable. */
@@ -95,9 +100,23 @@ export interface StoreSettings {
   currency_rates?: Record<string, number> | null;
 }
 
+/** A home banner set in Admin > Banners: a store book (with optional overrides) or custom content. */
+export interface HomeBanner {
+  id: number;
+  eyebrow_ar: string | null; eyebrow_en: string | null;
+  title_ar: string | null; title_en: string | null;
+  text_ar: string | null; text_en: string | null;
+  image_url: string | null;
+  button_ar: string | null; button_en: string | null; link_url: string | null;
+  book: (Book & { description: string | null }) | null;
+}
+
 export interface Home {
-  featured: (Book & { description: string | null }) | null;
-  spotlight: (Book & { description: string | null }) | null;
+  hero_banners?: HomeBanner[];
+  quote_banner?: HomeBanner | null;
+  /** Design sample content only (the live API sends banners instead). */
+  featured?: (Book & { description: string | null }) | null;
+  spotlight?: (Book & { description: string | null }) | null;
   new_arrivals: Book[];
   bestsellers: Book[];
   offers: Book[];

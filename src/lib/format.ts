@@ -10,6 +10,25 @@ export function kwd(value: string | number | null | undefined, withUnit = true):
   return money(value, country.code, withUnit);
 }
 
+type Priced = { price: string; final_price: string; on_sale?: boolean; country_prices?: Record<string, string> };
+
+/**
+ * A book's price in the visitor's currency. Uses the admin's own price for that country when set
+ * (scaled by the same discount when the book is on sale), otherwise converts the KWD price.
+ */
+export function bookPrice(b: Priced, which: 'final' | 'regular' = 'final'): string {
+  const local = country.code === 'KW' ? undefined : b.country_prices?.[country.currency];
+  if (!local || !(Number(local) > 0)) return kwd(which === 'final' ? b.final_price : b.price);
+  let n = Number(local);
+  if (which === 'final' && Number(b.price) > 0 && Number(b.final_price) < Number(b.price)) n = n * (Number(b.final_price) / Number(b.price));
+  return amount(n, country);
+}
+
+function amount(n: number, c: (typeof countries)[number]): string {
+  const s = n.toLocaleString('en-US', { minimumFractionDigits: c.decimals, maximumFractionDigits: c.decimals });
+  return isEn ? `\u2066${c.unitEn} ${s}\u2069` : `\u2067${s} ${c.unit}\u2069`;
+}
+
 /** Always KWD: what the customer is actually charged. */
 export function kwdBase(value: string | number | null | undefined): string {
   return money(value, 'KW', true);
@@ -18,9 +37,8 @@ export function kwdBase(value: string | number | null | undefined): string {
 function money(value: string | number | null | undefined, code: string, withUnit: boolean): string {
   const c = countries.find((x) => x.code === code) ?? countries[0];
   const n = Number(value ?? 0) * c.rate;
-  const s = n.toLocaleString('en-US', { minimumFractionDigits: c.decimals, maximumFractionDigits: c.decimals });
-  if (!withUnit) return s;
-  return isEn ? `\u2066${c.unitEn} ${s}\u2069` : `\u2067${s} ${c.unit}\u2069`;
+  if (!withUnit) return n.toLocaleString('en-US', { minimumFractionDigits: c.decimals, maximumFractionDigits: c.decimals });
+  return amount(n, c);
 }
 
 /** Fils (integer) helpers so cart maths stays exact. */

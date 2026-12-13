@@ -2,12 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
-import type { Book, Category, Home as HomeData } from '../api/types';
+import type { Book, Category, Home as HomeData, HomeBanner } from '../api/types';
 import { useCart } from '../cart/CartContext';
 import { Cover3D, QtyPill, shelfName } from '../components/books';
 import { Icon } from '../components/icons';
 import { Button, ErrorState, Spinner, useTitle } from '../components/ui';
-import { kwd } from '../lib/format';
+import { bookPrice } from '../lib/format';
 import { useCategories } from '../lib/queries';
 import { bookHref, sampleCounts, sampleHome } from '../lib/sampleHome';
 import { isEn, loc, t } from '../i18n';
@@ -36,37 +36,50 @@ function SectionHead({ title, sub, to }: { title: string; sub?: string; to?: str
 }
 
 /** "Book of the week": big title, price, quantity and add to cart, with fanned covers under a spotlight. */
-function Hero({ book, others }: { book: Book & { description: string | null }; others: Book[] }) {
+function Hero({ book, banner, others }: { book: (Book & { description: string | null }) | null; banner?: HomeBanner; others: Book[] }) {
   const add = useAddOrBrowse();
   const [qty, setQty] = useState(1);
   const [l, r] = others;
-  const blurb = (book.description ?? '').split('\n')[0].slice(0, 220);
+  // Banner text (Admin > Banners) wins over the book's own title and summary.
+  const eyebrow = (banner && loc(banner.eyebrow_ar ?? '', banner.eyebrow_en)) || t('إصدار هذا الأسبوع');
+  const title = (banner && loc(banner.title_ar ?? '', banner.title_en)) || (book ? loc(book.title_ar, book.title_en) : '');
+  const blurb = ((banner && loc(banner.text_ar ?? '', banner.text_en)) || (book?.description ?? '').split('\n')[0]).slice(0, 220);
+  const href = book ? bookHref(book) : banner?.link_url || '/books';
+  const button = (banner && loc(banner.button_ar ?? '', banner.button_en)) || t('تصفّح الآن');
   return (
     <section className="hero">
       <div className="container hero-inner">
         <div>
-          <span className="eyebrow"><span className="lines" aria-hidden="true" /> {t('إصدار هذا الأسبوع')}</span>
-          <h1 className={book.title_ar.length > 22 ? "long" : ""}><Link to={bookHref(book)} style={{ color: 'inherit', textDecoration: 'none' }}>{loc(book.title_ar, book.title_en)}</Link></h1>
-          {book.author_name && <div className="by">{t('بقلم')} {loc(book.author_name, book.author_name_en)}</div>}
+          <span className="eyebrow"><span className="lines" aria-hidden="true" /> {eyebrow}</span>
+          <h1 className={title.length > 22 ? "long" : ""}><Link to={href} style={{ color: 'inherit', textDecoration: 'none' }}>{title}</Link></h1>
+          {book?.author_name && <div className="by">{t('بقلم')} {loc(book.author_name, book.author_name_en)}</div>}
           {blurb && <p className="blurb">{blurb}</p>}
           <div className="buy">
-            <span className="amount num">{kwd(book.final_price)}</span>
-            {book.stock_status !== 'out' ? (
-              <>
-                <QtyPill value={qty} max={book.max_quantity || 1} onChange={setQty} />
-                <Button className="btn-cream" onClick={() => add(book, qty)}><Icon name="bag" size={18} /> {t('أضف إلى السلة')}</Button>
-              </>
+            {!book ? (
+              <Link to={href} className="btn btn-cream">{button}</Link>
             ) : (
-              <Link to={bookHref(book)} className="btn btn-cream">{t('أعلمني عند التوفر')}</Link>
+              <>
+                <span className="amount num">{bookPrice(book)}</span>
+                {book.stock_status !== 'out' ? (
+                  <>
+                    <QtyPill value={qty} max={book.max_quantity || 1} onChange={setQty} />
+                    <Button className="btn-cream" onClick={() => add(book, qty)}><Icon name="bag" size={18} /> {t('أضف إلى السلة')}</Button>
+                  </>
+                ) : (
+                  <Link to={href} className="btn btn-cream">{t('أعلمني عند التوفر')}</Link>
+                )}
+              </>
             )}
           </div>
         </div>
         <div className="fan" aria-hidden="true">
           {l && <Cover3D className="back-l" src={l.cover_url} title={loc(l.title_ar, l.title_en)} shelf={l.shelf_color} />}
           {r && <Cover3D className="back-r" src={r.cover_url} title={loc(r.title_ar, r.title_en)} shelf={r.shelf_color} />}
-          <Cover3D className="main" src={book.cover_url} title={loc(book.title_ar, book.title_en)} author={loc(book.author_name, book.author_name_en)} shelf={book.shelf_color} />
+          {book
+            ? <Cover3D className="main" src={book.cover_url} title={loc(book.title_ar, book.title_en)} author={loc(book.author_name, book.author_name_en)} shelf={book.shelf_color} />
+            : <Cover3D className="main" src={banner?.image_url ?? null} title={title} shelf="novels" />}
         </div>
-        {(book.pages || book.format) && (
+        {book && (book.pages || book.format) && (
           <div className="meta">
             {book.pages && <b className="num">{book.pages} {t('صفحة')}</b>}
             {t('من إصدارات وجد')}{book.format ? ` · ${book.format}` : ''}
@@ -139,7 +152,7 @@ function BestCard({ book, rank }: { book: Book; rank: number }) {
         {book.category_name && <span className="cat">{loc(book.category_name, book.category_name_en)}</span>}
         <h3><Link to={bookHref(book)}>{loc(book.title_ar, book.title_en)}</Link></h3>
         {book.author_name && <span className="au">{loc(book.author_name, book.author_name_en)}</span>}
-        <span className="pr num">{kwd(book.final_price)}</span>
+        <span className="pr num">{bookPrice(book)}</span>
         <div className="row">
           {book.stock_status === 'out' ? (
             <Link to={bookHref(book)} className="btn btn-outline btn-sm">{t('أعلمني عند التوفر')}</Link>
@@ -157,20 +170,31 @@ function BestCard({ book, rank }: { book: Book; rank: number }) {
   );
 }
 
-function QuoteBand({ book }: { book: Book & { description: string | null } }) {
-  const lines = (book.description ?? '').split('\n').map((x) => x.trim()).filter(Boolean);
+function QuoteBand({ book, banner }: { book: (Book & { description: string | null }) | null; banner?: HomeBanner | null }) {
+  const text = (banner && loc(banner.text_ar ?? '', banner.text_en)) || (book?.description ?? '');
+  const lines = text.split('\n').map((x) => x.trim()).filter(Boolean);
   const two = lines.length > 1 && lines[0].length + lines[1].length < 60;
   const line = two ? <>{lines[0]}<br />{lines[1]}</> : lines[0] ?? '';
+  const q = (s: string) => (isEn ? `“${s}”` : `«${s}»`);
+  const poetry = book?.shelf_color === 'poetry';
+  const href = book ? bookHref(book) : banner?.link_url || '/books';
+  const title = (banner && loc(banner.title_ar ?? '', banner.title_en)) || (book ? loc(book.title_ar, book.title_en) : '');
   return (
     <section className="quote-band">
       <div className="container">
         <div>
-          <span className="eyebrow">{t('سطر من إصداراتنا')}</span>
-          <blockquote>{isEn ? '“' : '«'}{line}{isEn ? '”' : '»'}</blockquote>
-          <div className="src">{t('— من')} {book.shelf_color === 'poetry' ? t('ديوان') : t('كتاب')} {isEn ? '“' : '«'}{loc(book.title_ar, book.title_en)}{isEn ? '”' : '»'}{book.author_name ? t('، {0}', loc(book.author_name, book.author_name_en)) : ''}</div>
-          <Link to={bookHref(book)} className="btn btn-cream">{t('تصفّح')} {book.shelf_color === 'poetry' ? t('الديوان') : t('الكتاب')}</Link>
+          <span className="eyebrow">{(banner && loc(banner.eyebrow_ar ?? '', banner.eyebrow_en)) || t('سطر من إصداراتنا')}</span>
+          <blockquote>{q('')[0]}{line}{q('')[1]}</blockquote>
+          {book
+            ? <div className="src">{t('— من')} {poetry ? t('ديوان') : t('كتاب')} {q(loc(book.title_ar, book.title_en))}{book.author_name ? t('، {0}', loc(book.author_name, book.author_name_en)) : ''}</div>
+            : title && <div className="src">— {title}</div>}
+          <Link to={href} className="btn btn-cream">{(banner && loc(banner.button_ar ?? '', banner.button_en)) || (book ? `${t('تصفّح')} ${poetry ? t('الديوان') : t('الكتاب')}` : t('تصفّح الآن'))}</Link>
         </div>
-        <Link to={bookHref(book)} className="cv" aria-label={loc(book.title_ar, book.title_en)}><Cover3D src={book.cover_url} title={loc(book.title_ar, book.title_en)} author={loc(book.author_name, book.author_name_en)} shelf={book.shelf_color} /></Link>
+        <Link to={href} className="cv" aria-label={title}>
+          {book
+            ? <Cover3D src={book.cover_url} title={loc(book.title_ar, book.title_en)} author={loc(book.author_name, book.author_name_en)} shelf={book.shelf_color} />
+            : <Cover3D src={banner?.image_url ?? null} title={title} shelf="poetry" />}
+        </Link>
       </div>
     </section>
   );
@@ -191,9 +215,9 @@ function OffersShelf({ books }: { books: Book[] }) {
                 <div className="stand"><Link to={bookHref(b)} aria-label={loc(b.title_ar, b.title_en)}><Cover3D src={b.cover_url} title={loc(b.title_ar, b.title_en)} shelf={b.shelf_color} /></Link></div>
                 <div className="board" aria-hidden="true" />
                 <div className="price-tag">
-                  <div className="pct">-{pct}%</div>
-                  <div className="was num">{kwd(b.price)}</div>
-                  <div className="now num">{kwd(b.final_price)}</div>
+                  {pct > 0 && <div className="pct">-{pct}%</div>}
+                  {b.on_sale && <div className="was num">{bookPrice(b, 'regular')}</div>}
+                  <div className="now num">{bookPrice(b)}</div>
                   <div className="t">{loc(b.title_ar, b.title_en)}</div>
                   {b.stock_status !== 'out' && <button type="button" onClick={() => add(b)}><Icon name="bag" size={14} /> {t('أضف إلى السلة')}</button>}
                 </div>
@@ -215,14 +239,21 @@ export function Home() {
   if (home.isLoading) return <div style={{ background: 'var(--navy)', minHeight: 600 }}><Spinner /></div>;
   if (home.error) return <div className="container page"><ErrorState error={home.error} retry={() => home.refetch()} /></div>;
   // While no book is published yet, show the design's sample content so the home page keeps its full layout.
-  const sample = !h?.featured;
+  const sample = !h || (!h.new_arrivals.length && !h.bestsellers.length && !h.shelves.length);
   const d = sample ? sampleHome : h!;
+  // Hero and quote band come only from Admin > Banners; with none set, the design's sample banner shows.
+  const heroBanner = sample ? undefined : h!.hero_banners?.[0];
+  const heroBook = heroBanner ? heroBanner.book : sampleHome.featured!;
+  const quoteBanner = sample ? null : h!.quote_banner ?? null;
+  const quoteBook = quoteBanner ? quoteBanner.book : sampleHome.spotlight!;
 
-  const others = sample ? sampleHome.new_arrivals : [...d.bestsellers, ...d.new_arrivals].filter((b, i, all) => b.id !== d.featured!.id && all.findIndex((x) => x.id === b.id) === i);
+  const others = sample || !heroBook
+    ? sampleHome.new_arrivals.filter((b) => b.id !== heroBook?.id)
+    : [...d.bestsellers, ...d.new_arrivals].filter((b, i, all) => b.id !== heroBook.id && all.findIndex((x) => x.id === b.id) === i);
   const best = (d.bestsellers.length ? d.bestsellers : d.new_arrivals).slice(0, 4);
   return (
     <>
-      <Hero book={d.featured!} others={others.slice(0, 2)} />
+      <Hero book={heroBook} banner={heroBanner} others={(others.length >= 2 ? others : sampleHome.new_arrivals).slice(0, 2)} />
       {cats.data && cats.data.length > 0 && <Shelves cats={cats.data} sample={sample} />}
       {best.length > 0 && (
         <section className="home-section white">
@@ -232,7 +263,7 @@ export function Home() {
           </div>
         </section>
       )}
-      {d.spotlight && <QuoteBand book={d.spotlight} />}
+      <QuoteBand book={quoteBook} banner={quoteBanner} />
       {d.offers.length > 0 && <OffersShelf books={d.offers} />}
     </>
   );

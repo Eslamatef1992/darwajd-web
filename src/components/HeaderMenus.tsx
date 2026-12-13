@@ -121,7 +121,8 @@ export function CategoriesMenu({ active }: { active: boolean }) {
   const { open, setOpen, ref } = usePopover();
   const cats = useCategories();
   const home = useQuery({ queryKey: ['home'], queryFn: () => api<Home>('/home'), enabled: open, staleTime: 60_000 });
-  const f = home.data?.featured ?? (home.data ? sampleHome.featured : null);
+  // Book of the week = the book on the first hero banner (Admin > Banners), else the design sample.
+  const f = home.data?.hero_banners?.find((b) => b.book)?.book ?? (home.data ? sampleHome.featured ?? null : null);
   return (
     <div className={`dd mega ${active ? 'active' : ''}`} ref={ref} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
       <button type="button" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((o) => !o)}>{t('الأقسام')} <Icon name="chevronDown" size={14} /></button>

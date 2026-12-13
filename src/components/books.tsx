@@ -5,7 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 import { Icon } from './icons';
 import type { Book, StockStatus } from '../api/types';
 import { useCart } from '../cart/CartContext';
-import { kwd } from '../lib/format';
+import { bookPrice } from '../lib/format';
 import { Button, useToast } from './ui';
 import { t, loc } from '../i18n';
 
@@ -17,11 +17,11 @@ export function BookCover({ src, title, shelf, className = '' }: { src?: string 
   );
 }
 
-export function Price({ price, finalPrice, onSale, large }: { price: string; finalPrice: string; onSale?: boolean; large?: boolean }) {
+export function Price({ book, large }: { book: Book; large?: boolean }) {
   return (
     <span className={`price ${large ? 'lg' : ''}`}>
-      <span className="now num">{kwd(finalPrice)}</span>
-      {onSale && <span className="was num">{kwd(price)}</span>}
+      <span className="now num">{bookPrice(book)}</span>
+      {book.on_sale && <span className="was num">{bookPrice(book, 'regular')}</span>}
     </span>
   );
 }
@@ -70,8 +70,8 @@ export function SalePrice({ book }: { book: Book }) {
   const pct = book.on_sale ? Math.round((1 - Number(book.final_price) / Number(book.price)) * 100) : 0;
   return (
     <div className={`sale-price ${book.on_sale ? 'on' : ''}`}>
-      <span className="now num">{kwd(book.final_price)}</span>
-      {book.on_sale && <><span className="was num">{kwd(book.price)}</span><span className="off num">-{pct}%</span></>}
+      <span className="now num">{bookPrice(book)}</span>
+      {book.on_sale && <><span className="was num">{bookPrice(book, 'regular')}</span><span className="off num">-{pct}%</span></>}
     </div>
   );
 }

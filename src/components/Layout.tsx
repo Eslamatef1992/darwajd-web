@@ -7,7 +7,7 @@ import { api } from '../api/client';
 import type { AuthorSummary, Book } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { useCart } from '../cart/CartContext';
-import { kwd, toFils } from '../lib/format';
+import { bookPrice, kwd, toFils } from '../lib/format';
 import { useCategories, useDebounced, useSettings, whatsappLink, whatsappNumber } from '../lib/queries';
 import { useQuote } from '../cart/useQuote';
 import { BookCover, Cover3D, QtyStepper } from './books';
@@ -79,7 +79,7 @@ function SearchBox({ open, onDone }: { open: boolean; onDone: () => void }) {
               <Cover3D src={b.cover_url} title={loc(b.title_ar, b.title_en)} shelf={b.shelf_color} className="mini-cover" />
               <span>
                 <b style={{ fontWeight: 500 }}>{loc(b.title_ar, b.title_en)}</b>
-                <div className="small muted">{loc(b.author_name, b.author_name_en)} · <span className="num">{kwd(b.final_price)}</span></div>
+                <div className="small muted">{loc(b.author_name, b.author_name_en)} · <span className="num">{bookPrice(b)}</span></div>
               </span>
             </a>
           ))}
