@@ -1,3 +1,4 @@
+import { useSettings } from '../lib/queries';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../cart/CartContext';
@@ -42,12 +43,12 @@ export function CouponBox() {
   );
 }
 
-export function Totals({ q }: { q: Quote }) {
+export function Totals({ q, byArea }: { q: Quote; byArea?: boolean }) {
   return (
     <>
       <div className="line"><span>{t('المجموع الفرعي')}</span><span className="num">{kwd(q.subtotal)}</span></div>
       {toFils(q.discount) > 0 && <div className="line" style={{ color: 'var(--green-dark)' }}><span>{t('الخصم')}</span><span className="num">−{kwd(q.discount)}</span></div>}
-      <div className="line"><span>{t('التوصيل')}</span><span className="num">{toFils(q.delivery_fee) === 0 ? t('مجاني') : kwd(q.delivery_fee)}</span></div>
+      <div className="line"><span>{t('التوصيل')}{byArea && toFils(q.delivery_fee) > 0 && <small className="muted"> {t('(حسب المنطقة)')}</small>}</span><span className="num">{toFils(q.delivery_fee) === 0 ? t('مجاني') : kwd(q.delivery_fee)}</span></div>
       <div className="line total"><span>{t('الإجمالي')}</span><span className="num">{kwd(q.total)}</span></div>
     </>
   );
@@ -57,6 +58,7 @@ export function CartPage() {
   useTitle(t('السلة'));
   const { lines, setQty, remove } = useCart();
   const quote = useQuote();
+  const settings = useSettings().data;
   const navigate = useNavigate();
   const q = quote.data;
   if (lines.length === 0) {
@@ -97,7 +99,7 @@ export function CartPage() {
           <h3>{t('ملخص الطلب')}</h3>
           {q && <FreeShippingProgress subtotal={fromFils(toFils(q.subtotal) - toFils(q.discount))} threshold={q.free_shipping_threshold} />}
           <CouponBox />
-          {q ? <div><Totals q={q} /></div> : <div className="skeleton" style={{ height: 120 }} />}
+          {q ? <div><Totals q={q} byArea={settings?.delivery_by_area} /></div> : <div className="skeleton" style={{ height: 120 }} />}
           {q && q.unavailable.length > 0 && <div className="alert alert-warn small">{t('عدّل الكميات المظللة لإتمام الطلب.')}</div>}
           <Button size="lg" block disabled={!q || q.unavailable.length > 0} onClick={() => navigate('/checkout')}>{t('إتمام الطلب')}</Button>
           <Link to="/" className="btn btn-ghost btn-block">{t('متابعة التسوق')}</Link>

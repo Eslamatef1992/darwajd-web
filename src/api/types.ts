@@ -100,6 +100,7 @@ export interface StoreSettings {
   instagram_url: string;
   governorates: { name: string; areas: string[] }[];
   currency_rates?: Record<string, number> | null;
+  delivery_by_area?: boolean;
 }
 
 /** A home banner set in Admin > Banners: a store book (with optional overrides) or custom content. */

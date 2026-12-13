@@ -1,3 +1,4 @@
+import { useSettings } from '../lib/queries';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
@@ -61,7 +62,6 @@ export function Checkout() {
   useTitle(t('إتمام الطلب'));
   const { lines, coupon, clear } = useCart();
   const { customer } = useAuth();
-  const quote = useQuote();
   const addresses = useQuery({ queryKey: ['account', 'addresses'], queryFn: () => api<Address[]>('/account/addresses'), enabled: !!customer });
 
   const [contact, setContact] = useState({ name: '', email: '', phone: '' });
@@ -80,6 +80,9 @@ export function Checkout() {
   }, [addresses.data, addressId]);
 
   const usingSaved = customer && typeof addressId === 'number';
+  const quoteAddress = usingSaved ? addresses.data?.find((a) => a.id === addressId) : address;
+  const quote = useQuote(true, quoteAddress);
+  const byArea = !!useSettings().data?.delivery_by_area && !quoteAddress?.area;
   const place = useMutation({
     mutationFn: () =>
       api<{ order_number: string; access_token: string; payment_url: string }>('/checkout', {
@@ -217,7 +220,7 @@ export function Checkout() {
             ))}
           </div>
           <CouponBox />
-          {q && <div className="sum-totals"><Totals q={q} /></div>}
+          {q && <div className="sum-totals"><Totals q={q} byArea={byArea} /></div>}
           {q && q.unavailable.length > 0 && <div className="alert alert-warn small">{t('تغيرت الكميات المتوفرة لبعض الكتب.')} <Link to="/cart">{t('راجع السلة')}</Link></div>}
           {place.error && !Object.keys(errs).length && (
             <div className="alert alert-error small">

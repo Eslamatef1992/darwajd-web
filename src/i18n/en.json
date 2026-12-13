@@ -589,5 +589,7 @@
   "سنُعلمك فور توفّر {0} أو صدور «{1}».": "We'll let you know when {0} are back or when “{1}” comes out.",
   "{0} متوفرة الآن": "{0} available now",
   "اختر المحافظة أولاً": "Choose a governorate first",
-  "الدفع يتم عبر بوابة Tap الآمنة، ولا نحتفظ ببيانات بطاقتك.": "Payment goes through the secure Tap gateway; we don't keep your card details."
+  "الدفع يتم عبر بوابة Tap الآمنة، ولا نحتفظ ببيانات بطاقتك.": "Payment goes through the secure Tap gateway; we don't keep your card details.",
+  "(حسب المنطقة)": "(depends on area)",
+  "تختلف رسوم التوصيل حسب المنطقة وتظهر عند اختيار العنوان في صفحة الدفع": "Delivery fees depend on the area and are shown when you choose your address at checkout"
 }
