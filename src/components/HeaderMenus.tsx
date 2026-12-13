@@ -126,9 +126,9 @@ export function CategoriesMenu({ active }: { active: boolean }) {
       <button type="button" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((o) => !o)}>{t('الأقسام')} <Icon name="chevronDown" size={14} /></button>
       {open && (
         <div className="pop-menu mega-menu" onClick={() => setOpen(false)}>
-          <div className="mega-list">
-            {(cats.data ?? []).map((c) => (
-              <Link key={c.id} to={`/shelves/${c.slug}`} className="mega-item" style={{ ['--shelf' as string]: `var(--shelf-${c.shelf_color})` }}>
+          <div className="mega-list" onMouseLeave={(e) => e.currentTarget.classList.remove('hovering')} onMouseOver={(e) => e.currentTarget.classList.add('hovering')}>
+            {(cats.data ?? []).map((c, i) => (
+              <Link key={c.id} data-first={i === 0 || undefined} to={`/shelves/${c.slug}`} className="mega-item" style={{ ['--shelf' as string]: `var(--shelf-${c.shelf_color})` }}>
                 <span className="mini-spine" aria-hidden="true" />
                 <span className="tx">
                   <b className={c.shelf_color === 'english' ? 'latin' : ''}>{c.shelf_color === 'english' && !isEn ? 'English Books' : loc(c.name_ar, c.name_en)}</b>
@@ -141,7 +141,7 @@ export function CategoriesMenu({ active }: { active: boolean }) {
           </div>
           {f && (
             <Link to={`/books/${f.slug}`} className="mega-feature">
-              {f.cover_url ? <img src={f.cover_url} alt="" /> : <span className="cover-ph" style={{ ['--shelf' as string]: `var(--shelf-${f.shelf_color ?? 'novels'})` }} />}
+              <img src={f.cover_url || '/img/feature-cover.png'} alt="" />
               <small>{t('إصدار هذا الأسبوع')}</small>
               <b>{loc(f.title_ar, f.title_en)}</b>
               <span className="go">{t('عرض الكتاب')} <Icon name="arrow" size={14} /></span>

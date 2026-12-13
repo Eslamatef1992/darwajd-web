@@ -302,7 +302,7 @@ export function Layout() {
     <>
       <a href="#main" className="sr-only">{t('تخطَّ إلى المحتوى')}</a>
       <div className="announce"><Icon name="truck" size={18} /> {t('نوصل إلى باب بيتك في جميع مناطق الكويت')}</div>
-      <Header dark={location.pathname === '/'} />
+      <Header dark />
       <main id="main">
         <Outlet />
       </main>

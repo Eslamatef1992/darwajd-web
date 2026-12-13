@@ -713,27 +713,28 @@ main { min-height: 60vh; }
 .country-btn .icon-chevronDown { opacity: .8; }
 .dd.mega { position: static; }
 .hdr-nav .container { position: relative; }
-.mega-menu { inset-inline-start: 0; inset-inline-end: auto; top: calc(100% + 4px); display: grid; grid-template-columns: 1fr 196px; gap: 12px; width: 620px; padding: 12px; }
-.mega-list { display: grid; align-content: start; }
-.mega-item { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 12px; color: var(--ink); text-decoration: none !important; }
-.mega-item:hover, .mega-item:focus-visible { background: #f2efe8; }
-.mega-item .tx { display: grid; flex: 1; }
-.mega-item b { font-size: 17px; font-weight: 600; }
-.mega-item:hover b { color: var(--blue-600); }
+.mega-menu { inset-inline-start: 0; inset-inline-end: auto; top: calc(100% + 4px); display: grid; grid-template-columns: 1fr 196px; gap: 12px; width: 618px; padding: 12px; border: 1px solid #e7e1d6; border-radius: 16px; box-shadow: 0 24px 48px rgba(17,26,43,.14); }
+.mega-menu a, .mega-menu a:focus { outline: none; }
+.mega-menu a:focus-visible { outline: 2px solid var(--blue-600); outline-offset: -2px; }
+.mega-list { display: grid; align-content: start; gap: 2px; }
+.mega-item { display: flex; align-items: center; gap: 12px; height: 70px; padding: 0 16px; border-radius: 12px; color: var(--ink); text-decoration: none !important; }
+.mega-item:hover, .mega-list:not(.hovering) .mega-item[data-first] { background: #f3efe8; }
+.mega-item .tx { display: grid; flex: 1; gap: 2px; }
+.mega-item b { font-size: 18px; font-weight: 600; line-height: 1.4; }
+.mega-item:hover b, .mega-list:not(.hovering) .mega-item[data-first] b { color: #37558b; }
 .mega-item b.latin { font-family: var(--font-display); }
 .mega-item small { font-size: 13px; color: var(--paper-600); }
-.mega-item .icon-arrow { color: var(--blue-600); opacity: 0; }
-.mega-item:hover .icon-arrow { opacity: 1; }
-.mini-spine { width: 16px; height: 34px; border-radius: 3px; background: var(--shelf); box-shadow: inset -3px 0 4px rgba(0,0,0,.2); position: relative; }
+.mega-item .icon-arrow { color: #37558b; opacity: 0; }
+.mega-item:hover .icon-arrow, .mega-list:not(.hovering) .mega-item[data-first] .icon-arrow { opacity: 1; }
+.mini-spine { width: 16px; height: 34px; border-radius: 3px; background: var(--shelf); box-shadow: inset -3px 0 4px rgba(0,0,0,.2); position: relative; flex: none; }
 .mini-spine::before, .mini-spine::after { content: ''; position: absolute; left: 3px; right: 3px; height: 4px; border-top: 1.5px solid var(--cream-200); border-bottom: 1.5px solid var(--cream-200); }
 .mini-spine::before { top: 4px; } .mini-spine::after { bottom: 4px; }
-.mega-all { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--paper-100); margin-top: 6px; padding: 16px 14px 6px; color: var(--blue-600); font-weight: 600; text-decoration: none !important; }
-.mega-feature { background: var(--navy); color: #fff; border-radius: 12px; padding: 40px 18px 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-decoration: none !important; }
-.mega-feature img, .mega-feature .cover-ph { width: 72px; aspect-ratio: 2/3; object-fit: cover; align-self: center; margin-bottom: 8px; border-radius: 2px; }
-.mega-feature .cover-ph { background: var(--shelf); }
-.mega-feature small { font-size: 13px; color: rgba(255,255,255,.85); }
-.mega-feature b { font-size: 17px; font-weight: 600; }
-.mega-feature .go { margin-top: auto; display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: rgba(255,255,255,.9); padding-top: 14px; }
+.mega-all { display: flex; align-items: center; gap: 10px; border-top: 1px solid #e7e1d6; margin-top: 2px; height: 46px; padding: 0 16px; color: #37558b; font-weight: 600; font-size: 15px; text-decoration: none !important; }
+.mega-feature { background: #111a2b; color: #fff; border-radius: 12px; padding: 27px 20px 24px; display: flex; flex-direction: column; align-items: flex-start; text-decoration: none !important; }
+.mega-feature img { width: 72px; height: 108px; max-width: none; object-fit: cover; align-self: center; margin: 0 0 14px; border-radius: 1px; }
+.mega-feature small { font-size: 13px; color: rgba(255,255,255,.9); }
+.mega-feature b { font-size: 17px; font-weight: 600; margin-top: 12px; }
+.mega-feature .go { margin-top: 30px; display: inline-flex; gap: 10px; align-items: center; font-size: 13px; color: #fff; }
 .hdr-nav .dd > button .icon { opacity: .8; }
 
 /* English (LTR): mirror direction-bearing icons */
