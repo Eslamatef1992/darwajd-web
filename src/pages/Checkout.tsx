@@ -11,12 +11,14 @@ import { AddressFields, cleanAddress, emptyAddress } from '../components/Address
 import { BookCover } from '../components/books';
 import { Icon } from '../components/icons';
 import { Button, Field, Input, Textarea, useTitle } from '../components/ui';
-import { addressLine, kwd, localPhone, paymentMethods } from '../lib/format';
+import { addressLine, kwd, kwdBase, localPhone, paymentMethods } from '../lib/format';
+import { country, isKuwait } from '../lib/region';
+import { isEn, t } from '../i18n';
 import { CouponBox, Totals } from './CartPage';
 
 export function PaymentOptions({ value, onChange }: { value: PaymentMethod; onChange: (m: PaymentMethod) => void }) {
   return (
-    <div className="options" role="radiogroup" aria-label="طريقة الدفع">
+    <div className="options" role="radiogroup" aria-label={t('طريقة الدفع')}>
       {paymentMethods.map((p) => (
         <label key={p.id} className={`option ${value === p.id ? 'selected' : ''}`}>
           <input type="radio" name="payment" value={p.id} checked={value === p.id} onChange={() => onChange(p.id)} />
@@ -28,7 +30,7 @@ export function PaymentOptions({ value, onChange }: { value: PaymentMethod; onCh
 }
 
 export function Checkout() {
-  useTitle('إتمام الطلب');
+  useTitle(t('إتمام الطلب'));
   const { lines, coupon, clear } = useCart();
   const { customer } = useAuth();
   const quote = useQuote();
@@ -75,24 +77,24 @@ export function Checkout() {
 
   return (
     <div className="container page">
-      <div className="page-title"><h1>إتمام الطلب</h1></div>
+      <div className="page-title"><h1>{t('إتمام الطلب')}</h1></div>
       {!customer && (
         <div className="alert alert-info row wrap" style={{ marginBottom: 24 }}>
-          <span>لديك حساب؟ سجّل الدخول لاستخدام عناوينك المحفوظة ومتابعة طلباتك.</span><span className="spacer" />
-          <Link to="/login?next=/checkout" className="btn btn-outline btn-sm">تسجيل الدخول</Link>
+          <span>{t('لديك حساب؟ سجّل الدخول لاستخدام عناوينك المحفوظة ومتابعة طلباتك.')}</span><span className="spacer" />
+          <Link to="/login?next=/checkout" className="btn btn-outline btn-sm">{t('تسجيل الدخول')}</Link>
         </div>
       )}
       <form className="two-col" onSubmit={(e) => { e.preventDefault(); place.mutate(); }}>
         <div>
           <section className="card card-pad checkout-step">
-            <h3><span className="n">١</span> بيانات التواصل</h3>
+            <h3><span className="n">{t('١')}</span> {t('بيانات التواصل')}</h3>
             <div className="stack">
-              <Field label="الاسم الكامل" error={errs['customer.name']} htmlFor="c-name"><Input id="c-name" required autoComplete="name" value={contact.name} onChange={setC('name')} invalid={!!errs['customer.name']} /></Field>
+              <Field label={t('الاسم الكامل')} error={errs['customer.name']} htmlFor="c-name"><Input id="c-name" required autoComplete="name" value={contact.name} onChange={setC('name')} invalid={!!errs['customer.name']} /></Field>
               <div className="grid-2">
-                <Field label="رقم الجوال" hint="8 أرقام، مثال 99123456" error={errs['customer.phone']} htmlFor="c-phone">
+                <Field label={t('رقم الجوال')} hint={t('8 أرقام، مثال 99123456')} error={errs['customer.phone']} htmlFor="c-phone">
                   <Input id="c-phone" required ltr type="tel" inputMode="tel" autoComplete="tel-national" placeholder="+965" value={contact.phone} onChange={setC('phone')} invalid={!!errs['customer.phone']} />
                 </Field>
-                <Field label="البريد الإلكتروني" hint="نرسل إليه تأكيد الطلب" error={errs['customer.email']} htmlFor="c-email">
+                <Field label={t('البريد الإلكتروني')} hint={t('نرسل إليه تأكيد الطلب')} error={errs['customer.email']} htmlFor="c-email">
                   <Input id="c-email" required ltr type="email" autoComplete="email" value={contact.email} onChange={setC('email')} invalid={!!errs['customer.email']} />
                 </Field>
               </div>
@@ -100,40 +102,40 @@ export function Checkout() {
           </section>
 
           <section className="card card-pad checkout-step">
-            <h3><span className="n">٢</span> عنوان التوصيل</h3>
+            <h3><span className="n">{t('٢')}</span> {t('عنوان التوصيل')}</h3>
             {customer && (addresses.data?.length ?? 0) > 0 && (
               <div className="options" style={{ marginBottom: 16 }}>
                 {addresses.data!.map((a) => (
                   <label key={a.id} className={`option ${addressId === a.id ? 'selected' : ''}`}>
                     <input type="radio" name="address" checked={addressId === a.id} onChange={() => setAddressId(a.id)} />
-                    <span><b>{a.label || 'عنوان'}</b><div className="small muted">{addressLine(a)}</div></span>
+                    <span><b>{a.label || t('عنوان')}</b><div className="small muted">{addressLine(a)}</div></span>
                   </label>
                 ))}
                 <label className={`option ${addressId === 'new' ? 'selected' : ''}`}>
                   <input type="radio" name="address" checked={addressId === 'new'} onChange={() => setAddressId('new')} />
-                  <span><b>عنوان جديد</b></span>
+                  <span><b>{t('عنوان جديد')}</b></span>
                 </label>
               </div>
             )}
             {!usingSaved && (
               <>
                 <AddressFields value={address} onChange={setAddress} errors={errs} prefix="address." />
-                {customer && <label className="check" style={{ marginTop: 12 }}><input type="checkbox" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} /> احفظ هذا العنوان في حسابي</label>}
+                {customer && <label className="check" style={{ marginTop: 12 }}><input type="checkbox" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} /> {t('احفظ هذا العنوان في حسابي')}</label>}
               </>
             )}
-            <p className="small muted" style={{ marginTop: 12 }}><Icon name="truck" size={16} /> التوصيل داخل الكويت خلال ١-٢ يوم عمل.</p>
+            <p className="small muted" style={{ marginTop: 12 }}><Icon name="truck" size={16} /> {t('التوصيل داخل الكويت خلال ١-٢ يوم عمل.')}</p>
           </section>
 
           <section className="card card-pad checkout-step">
-            <h3><span className="n">٣</span> طريقة الدفع</h3>
+            <h3><span className="n">{t('٣')}</span> {t('طريقة الدفع')}</h3>
             <PaymentOptions value={method} onChange={setMethod} />
-            <p className="small muted" style={{ marginTop: 12 }}>ستنتقل إلى صفحة الدفع الآمنة لإتمام العملية ثم تعود إلى دار وجد.</p>
-            <Field label="ملاحظات على الطلب (اختياري)" htmlFor="notes"><Textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} style={{ minHeight: 80 }} /></Field>
+            <p className="small muted" style={{ marginTop: 12 }}>{t('ستنتقل إلى صفحة الدفع الآمنة لإتمام العملية ثم تعود إلى دار وجد.')}</p>
+            <Field label={t('ملاحظات على الطلب (اختياري)')} htmlFor="notes"><Textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} style={{ minHeight: 80 }} /></Field>
           </section>
         </div>
 
         <aside className="card card-pad summary stack">
-          <h3>طلبك ({lines.reduce((n, l) => n + l.quantity, 0)})</h3>
+          <h3>{t('طلبك (')}{lines.reduce((n, l) => n + l.quantity, 0)})</h3>
           <div style={{ maxHeight: 260, overflow: 'auto' }}>
             {(q?.lines ?? []).map((l) => (
               <div key={l.book_id} className="row" style={{ padding: '6px 0', alignItems: 'start' }}>
@@ -145,18 +147,19 @@ export function Checkout() {
           </div>
           <CouponBox />
           {q && <div><Totals q={q} /></div>}
-          {q && q.unavailable.length > 0 && <div className="alert alert-warn small">تغيرت الكميات المتوفرة لبعض الكتب. <Link to="/cart">راجع السلة</Link></div>}
+          {q && q.unavailable.length > 0 && <div className="alert alert-warn small">{t('تغيرت الكميات المتوفرة لبعض الكتب.')} <Link to="/cart">{t('راجع السلة')}</Link></div>}
           {place.error && !Object.keys(errs).length && (
             <div className="alert alert-error small">
               {place.error.message}
-              {(place.error as ApiError).code === 'cart_changed' && <> <Link to="/cart">راجع السلة</Link></>}
+              {(place.error as ApiError).code === 'cart_changed' && <> <Link to="/cart">{t('راجع السلة')}</Link></>}
             </div>
           )}
           <Button type="submit" size="lg" block loading={place.isPending} disabled={!q || q.unavailable.length > 0 || (q.coupon !== null && !q.coupon.valid)}>
-            {place.isPending ? 'جارٍ تحويلك للدفع…' : <>ادفع {q ? <span className="num">{kwd(q.total)}</span> : ''}</>}
+            {place.isPending ? t('جارٍ تحويلك للدفع…') : <>{t('ادفع')} {q ? <span className="num">{kwdBase(q.total)}</span> : ''}</>}
           </Button>
-          <div className="secure"><Icon name="lock" size={16} /> دفع آمن عبر UPayments</div>
-          <p className="small muted" style={{ textAlign: 'center', margin: 0 }}>بإتمام الطلب أنت توافق على <Link to="/pages/terms">الشروط والأحكام</Link>.</p>
+          {!isKuwait && <div className="alert alert-info small">{t('الأسعار معروضة بعملة')} {isEn ? country.nameEn : country.name} {t('للتوضيح، ويتم الدفع بالدينار الكويتي. التوصيل حالياً داخل الكويت.')}</div>}
+          <div className="secure"><Icon name="lock" size={16} /> {t('دفع آمن عبر UPayments')}</div>
+          <p className="small muted" style={{ textAlign: 'center', margin: 0 }}>{t('بإتمام الطلب أنت توافق على')} <Link to="/pages/terms">{t('الشروط والأحكام')}</Link>.</p>
         </aside>
       </form>
     </div>

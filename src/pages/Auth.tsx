@@ -6,6 +6,7 @@ import type { Customer } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { useCart } from '../cart/CartContext';
 import { Button, Field, Input, useTitle } from '../components/ui';
+import { t } from '../i18n';
 
 /** Only allow redirects inside the site. */
 function safeNext(next: string | null) {
@@ -13,7 +14,7 @@ function safeNext(next: string | null) {
 }
 
 export function Login() {
-  useTitle('تسجيل الدخول');
+  useTitle(t('تسجيل الدخول'));
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
   const { customer, signIn } = useAuth();
@@ -32,25 +33,25 @@ export function Login() {
   return (
     <div className="container page auth-wrap">
       <div className="card">
-        <h1>أهلاً بعودتك</h1>
-        <p className="muted" style={{ textAlign: 'center' }}>سجّل الدخول لمتابعة طلباتك وكتّابك المفضلين.</p>
+        <h1>{t('أهلاً بعودتك')}</h1>
+        <p className="muted" style={{ textAlign: 'center' }}>{t('سجّل الدخول لمتابعة طلباتك وكتّابك المفضلين.')}</p>
         <form className="stack" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
-          <Field label="البريد الإلكتروني" htmlFor="l-email"><Input id="l-email" type="email" ltr required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-          <Field label="كلمة المرور" htmlFor="l-pw" hint={<Link to="/forgot-password">نسيت كلمة المرور؟</Link>}>
+          <Field label={t('البريد الإلكتروني')} htmlFor="l-email"><Input id="l-email" type="email" ltr required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+          <Field label={t('كلمة المرور')} htmlFor="l-pw" hint={<Link to="/forgot-password">{t('نسيت كلمة المرور؟')}</Link>}>
             <Input id="l-pw" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </Field>
           {m.error && <div className="alert alert-error">{m.error.message}</div>}
-          <Button type="submit" size="lg" block loading={m.isPending}>تسجيل الدخول</Button>
+          <Button type="submit" size="lg" block loading={m.isPending}>{t('تسجيل الدخول')}</Button>
         </form>
-        <p style={{ textAlign: 'center', marginTop: 20 }}>ليس لديك حساب؟ <Link to={`/register?next=${encodeURIComponent(next)}`}>أنشئ حساباً</Link></p>
-        {count > 0 && <Link to="/checkout" className="btn btn-ghost btn-block">أكمل الطلب كضيف</Link>}
+        <p style={{ textAlign: 'center', marginTop: 20 }}>{t('ليس لديك حساب؟')} <Link to={`/register?next=${encodeURIComponent(next)}`}>{t('أنشئ حساباً')}</Link></p>
+        {count > 0 && <Link to="/checkout" className="btn btn-ghost btn-block">{t('أكمل الطلب كضيف')}</Link>}
       </div>
     </div>
   );
 }
 
 export function Register() {
-  useTitle('إنشاء حساب');
+  useTitle(t('إنشاء حساب'));
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
   const { customer, signIn } = useAuth();
@@ -69,42 +70,42 @@ export function Register() {
   return (
     <div className="container page auth-wrap">
       <div className="card">
-        <h1>أنشئ حسابك</h1>
-        <p className="muted" style={{ textAlign: 'center' }}>تابع طلباتك واحفظ عناوينك وكتبك المفضلة.</p>
+        <h1>{t('أنشئ حسابك')}</h1>
+        <p className="muted" style={{ textAlign: 'center' }}>{t('تابع طلباتك واحفظ عناوينك وكتبك المفضلة.')}</p>
         <form className="stack" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
-          <Field label="الاسم" error={errs.name} htmlFor="r-name"><Input id="r-name" required autoComplete="name" value={f.name} onChange={set('name')} invalid={!!errs.name} /></Field>
-          <Field label="البريد الإلكتروني" error={errs.email} htmlFor="r-email"><Input id="r-email" type="email" ltr required autoComplete="email" value={f.email} onChange={set('email')} invalid={!!errs.email} /></Field>
-          <Field label="رقم الجوال (اختياري)" error={errs.phone} htmlFor="r-phone"><Input id="r-phone" type="tel" ltr autoComplete="tel-national" placeholder="99123456" value={f.phone} onChange={set('phone')} invalid={!!errs.phone} /></Field>
-          <Field label="كلمة المرور" hint="8 أحرف على الأقل" error={errs.password} htmlFor="r-pw"><Input id="r-pw" type="password" required minLength={8} autoComplete="new-password" value={f.password} onChange={set('password')} invalid={!!errs.password} /></Field>
+          <Field label={t('الاسم')} error={errs.name} htmlFor="r-name"><Input id="r-name" required autoComplete="name" value={f.name} onChange={set('name')} invalid={!!errs.name} /></Field>
+          <Field label={t('البريد الإلكتروني')} error={errs.email} htmlFor="r-email"><Input id="r-email" type="email" ltr required autoComplete="email" value={f.email} onChange={set('email')} invalid={!!errs.email} /></Field>
+          <Field label={t('رقم الجوال (اختياري)')} error={errs.phone} htmlFor="r-phone"><Input id="r-phone" type="tel" ltr autoComplete="tel-national" placeholder="99123456" value={f.phone} onChange={set('phone')} invalid={!!errs.phone} /></Field>
+          <Field label={t('كلمة المرور')} hint={t('8 أحرف على الأقل')} error={errs.password} htmlFor="r-pw"><Input id="r-pw" type="password" required minLength={8} autoComplete="new-password" value={f.password} onChange={set('password')} invalid={!!errs.password} /></Field>
           {m.error && !Object.keys(errs).length && <div className="alert alert-error">{m.error.message}</div>}
-          <Button type="submit" size="lg" block loading={m.isPending}>إنشاء الحساب</Button>
+          <Button type="submit" size="lg" block loading={m.isPending}>{t('إنشاء الحساب')}</Button>
         </form>
-        <p style={{ textAlign: 'center', marginTop: 20 }}>لديك حساب؟ <Link to={`/login?next=${encodeURIComponent(next)}`}>سجّل الدخول</Link></p>
+        <p style={{ textAlign: 'center', marginTop: 20 }}>{t('لديك حساب؟')} <Link to={`/login?next=${encodeURIComponent(next)}`}>{t('سجّل الدخول')}</Link></p>
       </div>
     </div>
   );
 }
 
 export function ForgotPassword() {
-  useTitle('نسيت كلمة المرور');
+  useTitle(t('نسيت كلمة المرور'));
   const [email, setEmail] = useState('');
   const m = useMutation({ mutationFn: () => api('/auth/forgot-password', { body: { email } }) });
   return (
     <div className="container page auth-wrap">
       <div className="card">
-        <h1>نسيت كلمة المرور؟</h1>
+        <h1>{t('نسيت كلمة المرور؟')}</h1>
         {m.isSuccess ? (
           <div className="stack" style={{ textAlign: 'center' }}>
-            <div className="alert alert-success">إذا كان البريد <b dir="ltr">{email}</b> مسجلاً لدينا فستصلك رسالة فيها رابط لتعيين كلمة مرور جديدة خلال دقائق. الرابط صالح لمدة ساعة.</div>
-            <Link to="/login">العودة لتسجيل الدخول</Link>
+            <div className="alert alert-success">{t('إذا كان البريد')} <b dir="ltr">{email}</b> {t('مسجلاً لدينا فستصلك رسالة فيها رابط لتعيين كلمة مرور جديدة خلال دقائق. الرابط صالح لمدة ساعة.')}</div>
+            <Link to="/login">{t('العودة لتسجيل الدخول')}</Link>
           </div>
         ) : (
           <form className="stack" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
-            <p className="muted" style={{ textAlign: 'center' }}>أدخل بريدك الإلكتروني وسنرسل لك رابطاً لتعيين كلمة مرور جديدة.</p>
-            <Field label="البريد الإلكتروني" htmlFor="f-email"><Input id="f-email" type="email" ltr required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+            <p className="muted" style={{ textAlign: 'center' }}>{t('أدخل بريدك الإلكتروني وسنرسل لك رابطاً لتعيين كلمة مرور جديدة.')}</p>
+            <Field label={t('البريد الإلكتروني')} htmlFor="f-email"><Input id="f-email" type="email" ltr required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
             {m.error && <div className="alert alert-error">{m.error.message}</div>}
-            <Button type="submit" size="lg" block loading={m.isPending}>أرسل الرابط</Button>
-            <Link to="/login" style={{ textAlign: 'center' }}>العودة لتسجيل الدخول</Link>
+            <Button type="submit" size="lg" block loading={m.isPending}>{t('أرسل الرابط')}</Button>
+            <Link to="/login" style={{ textAlign: 'center' }}>{t('العودة لتسجيل الدخول')}</Link>
           </form>
         )}
       </div>
@@ -113,7 +114,7 @@ export function ForgotPassword() {
 }
 
 export function ResetPassword() {
-  useTitle('كلمة مرور جديدة');
+  useTitle(t('كلمة مرور جديدة'));
   const [params] = useSearchParams();
   const token = params.get('token') ?? '';
   const [password, setPassword] = useState('');
@@ -123,20 +124,20 @@ export function ResetPassword() {
   return (
     <div className="container page auth-wrap">
       <div className="card">
-        <h1>كلمة مرور جديدة</h1>
+        <h1>{t('كلمة مرور جديدة')}</h1>
         {m.isSuccess ? (
           <div className="stack" style={{ textAlign: 'center' }}>
-            <div className="alert alert-success">تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن.</div>
-            <Link to="/login" className="btn btn-primary">تسجيل الدخول</Link>
+            <div className="alert alert-success">{t('تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن.')}</div>
+            <Link to="/login" className="btn btn-primary">{t('تسجيل الدخول')}</Link>
           </div>
         ) : !token ? (
-          <div className="alert alert-error">الرابط غير مكتمل. <Link to="/forgot-password">اطلب رابطاً جديداً</Link></div>
+          <div className="alert alert-error">{t('الرابط غير مكتمل.')} <Link to="/forgot-password">{t('اطلب رابطاً جديداً')}</Link></div>
         ) : (
           <form className="stack" onSubmit={(e) => { e.preventDefault(); if (!mismatch) m.mutate(); }}>
-            <Field label="كلمة المرور الجديدة" hint="8 أحرف على الأقل" htmlFor="n-pw"><Input id="n-pw" type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
-            <Field label="تأكيد كلمة المرور" error={mismatch ? 'كلمتا المرور غير متطابقتين' : undefined} htmlFor="n-pw2"><Input id="n-pw2" type="password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} invalid={mismatch} /></Field>
-            {m.error && <div className="alert alert-error">{m.error.message} {(m.error as ApiError).code === 'invalid_token' && <Link to="/forgot-password">اطلب رابطاً جديداً</Link>}</div>}
-            <Button type="submit" size="lg" block loading={m.isPending} disabled={mismatch}>حفظ كلمة المرور</Button>
+            <Field label={t('كلمة المرور الجديدة')} hint={t('8 أحرف على الأقل')} htmlFor="n-pw"><Input id="n-pw" type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
+            <Field label={t('تأكيد كلمة المرور')} error={mismatch ? t('كلمتا المرور غير متطابقتين') : undefined} htmlFor="n-pw2"><Input id="n-pw2" type="password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} invalid={mismatch} /></Field>
+            {m.error && <div className="alert alert-error">{m.error.message} {(m.error as ApiError).code === 'invalid_token' && <Link to="/forgot-password">{t('اطلب رابطاً جديداً')}</Link>}</div>}
+            <Button type="submit" size="lg" block loading={m.isPending} disabled={mismatch}>{t('حفظ كلمة المرور')}</Button>
           </form>
         )}
       </div>

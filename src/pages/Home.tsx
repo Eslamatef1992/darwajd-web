@@ -9,10 +9,11 @@ import { Icon } from '../components/icons';
 import { Button, Empty, ErrorState, Spinner, useTitle } from '../components/ui';
 import { kwd } from '../lib/format';
 import { useCategories } from '../lib/queries';
+import { isEn, loc, t } from '../i18n';
 
-const arabicDigits = ['١', '٢', '٣', '٤'];
-const shelfVerb: Record<string, string> = { novels: 'الروايات', poetry: 'الشعر', self_development: 'تطوير الذات', english: 'English Books' };
-const ribbonItems = ['نوصل إلى باب بيتك في جميع مناطق الكويت', 'روايات · شعر ونصوص · تطوير ذات · كتب إنجليزي', 'ننشر · نطبع · نوصل إلى بيتك'];
+const arabicDigits = isEn ? ['1', '2', '3', '4'] : ['١', '٢', '٣', '٤'];
+const shelfVerb: Record<string, string> = { novels: t('الروايات'), poetry: t('الشعر'), self_development: t('تطوير الذات'), english: 'English Books' };
+const ribbonItems = [t('نوصل إلى باب بيتك في جميع مناطق الكويت'), t('روايات · شعر ونصوص · تطوير ذات · كتب إنجليزي'), t('ننشر · نطبع · نوصل إلى بيتك')];
 
 function SectionHead({ title, sub, to }: { title: string; sub?: string; to?: string }) {
   return (
@@ -21,7 +22,7 @@ function SectionHead({ title, sub, to }: { title: string; sub?: string; to?: str
         <h2>{title}</h2>
         {sub && <p>{sub}</p>}
       </div>
-      {to && <Link to={to} className="all">عرض الكل <Icon name="arrow" size={16} /></Link>}
+      {to && <Link to={to} className="all">{t('عرض الكل')} <Icon name="arrow" size={16} /></Link>}
     </div>
   );
 }
@@ -36,31 +37,31 @@ function Hero({ book, others }: { book: Book & { description: string | null }; o
     <section className="hero">
       <div className="container hero-inner">
         <div>
-          <span className="eyebrow"><span className="lines" aria-hidden="true" /> إصدار هذا الأسبوع</span>
-          <h1 className={book.title_ar.length > 22 ? "long" : ""}><Link to={`/books/${book.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>{book.title_ar}</Link></h1>
-          {book.author_name && <div className="by">بقلم {book.author_name}</div>}
+          <span className="eyebrow"><span className="lines" aria-hidden="true" /> {t('إصدار هذا الأسبوع')}</span>
+          <h1 className={book.title_ar.length > 22 ? "long" : ""}><Link to={`/books/${book.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>{loc(book.title_ar, book.title_en)}</Link></h1>
+          {book.author_name && <div className="by">{t('بقلم')} {loc(book.author_name, book.author_name_en)}</div>}
           {blurb && <p className="blurb">{blurb}</p>}
           <div className="buy">
             <span className="amount num">{kwd(book.final_price)}</span>
             {book.stock_status !== 'out' ? (
               <>
                 <QtyPill value={qty} max={book.max_quantity || 1} onChange={setQty} />
-                <Button className="btn-cream" onClick={() => add(book, qty)}><Icon name="bag" size={18} /> أضف إلى السلة</Button>
+                <Button className="btn-cream" onClick={() => add(book, qty)}><Icon name="bag" size={18} /> {t('أضف إلى السلة')}</Button>
               </>
             ) : (
-              <Link to={`/books/${book.slug}`} className="btn btn-cream">أعلمني عند التوفر</Link>
+              <Link to={`/books/${book.slug}`} className="btn btn-cream">{t('أعلمني عند التوفر')}</Link>
             )}
           </div>
         </div>
         <div className="fan" aria-hidden="true">
-          {l && <Cover3D className="back-l" src={l.cover_url} title={l.title_ar} shelf={l.shelf_color} />}
-          {r && <Cover3D className="back-r" src={r.cover_url} title={r.title_ar} shelf={r.shelf_color} />}
-          <Cover3D className="main" src={book.cover_url} title={book.title_ar} author={book.author_name} shelf={book.shelf_color} />
+          {l && <Cover3D className="back-l" src={l.cover_url} title={loc(l.title_ar, l.title_en)} shelf={l.shelf_color} />}
+          {r && <Cover3D className="back-r" src={r.cover_url} title={loc(r.title_ar, r.title_en)} shelf={r.shelf_color} />}
+          <Cover3D className="main" src={book.cover_url} title={loc(book.title_ar, book.title_en)} author={loc(book.author_name, book.author_name_en)} shelf={book.shelf_color} />
         </div>
         {(book.pages || book.format) && (
           <div className="meta">
-            {book.pages && <b className="num">{book.pages} صفحة</b>}
-            من إصدارات وجد{book.format ? ` · ${book.format}` : ''}
+            {book.pages && <b className="num">{book.pages} {t('صفحة')}</b>}
+            {t('من إصدارات وجد')}{book.format ? ` · ${book.format}` : ''}
           </div>
         )}
       </div>
@@ -87,17 +88,17 @@ function Shelves({ cats }: { cats: Category[] }) {
   return (
     <section className="home-section paper">
       <div className="container">
-        <SectionHead title="رفوف وجد" sub="كل قسم كتاب على الرف… مرّر عليه ليظهر لك" to="/new" />
+        <SectionHead title={t('رفوف وجد')} sub={t('كل قسم كتاب على الرف… مرّر عليه ليظهر لك')} to="/new" />
         <div className="spines">
           {cats.map((c, i) => {
-            const art = spineArt[c.shelf_color];
-            const tip = <span className="tip">تصفّح {shelfVerb[c.shelf_color] ?? c.name_ar} ←</span>;
+            const art = isEn ? undefined : spineArt[c.shelf_color];
+            const tip = <span className="tip">{t('تصفّح')} {shelfVerb[c.shelf_color] ?? loc(c.name_ar, c.name_en)} <Icon name="arrow" size={14} /></span>;
             if (art) {
               return (
-                <Link key={c.id} to={`/shelves/${c.slug}`} className={`spine-img ${art.tilt ? 'tilt' : ''}`} style={{ width: art.w, marginBottom: -art.drop }} aria-label={c.name_ar}>
+                <Link key={c.id} to={`/shelves/${c.slug}`} className={`spine-img ${art.tilt ? 'tilt' : ''}`} style={{ width: art.w, marginBottom: -art.drop }} aria-label={loc(c.name_ar, c.name_en)}>
                   {tip}
                   <img src={art.src} alt="" width={art.w} />
-                  <small className="num" style={{ top: art.countTop }}>{c.book_count} {c.book_count === 1 ? 'كتاب' : 'كتاباً'}</small>
+                  <small className="num" style={{ top: art.countTop }}>{c.book_count} {c.book_count === 1 ? t('كتاب') : t('كتاباً')}</small>
                 </Link>
               );
             }
@@ -105,14 +106,14 @@ function Shelves({ cats }: { cats: Category[] }) {
               <Link key={c.id} to={`/shelves/${c.slug}`} className="spine" style={{ ['--shelf' as string]: `var(--shelf-${c.shelf_color})`, height: heights[i % 4] }}>
                 {tip}
                 <span className="bands" aria-hidden="true" />
-                <b>{c.name_ar}</b>
+                <b>{loc(c.name_ar, c.name_en)}</b>
                 <span className="bands" aria-hidden="true" />
-                <small className="num">{c.book_count} كتاب</small>
+                <small className="num">{c.book_count} {t('كتاب')}</small>
               </Link>
             );
           })}
-          <Link to="/new" className="lean lake" aria-label="وصل حديثاً"><img src="/img/book-lake.png" alt="" /></Link>
-          <Link to="/new" className="lean coffee" aria-label="وصل حديثاً"><img src="/img/book-coffee.png" alt="" /></Link>
+          <Link to="/new" className="lean lake" aria-label={t('وصل حديثاً')}><img src="/img/book-lake.png" alt="" /></Link>
+          <Link to="/new" className="lean coffee" aria-label={t('وصل حديثاً')}><img src="/img/book-coffee.png" alt="" /></Link>
         </div>
         <div className="board" aria-hidden="true" />
       </div>
@@ -126,22 +127,22 @@ function BestCard({ book, rank }: { book: Book; rank: number }) {
   return (
     <article className="best-card">
       <div className="tx">
-        {book.category_name && <span className="cat">{book.category_name}</span>}
-        <h3><Link to={`/books/${book.slug}`}>{book.title_ar}</Link></h3>
-        {book.author_name && <span className="au">{book.author_name}</span>}
+        {book.category_name && <span className="cat">{loc(book.category_name, book.category_name_en)}</span>}
+        <h3><Link to={`/books/${book.slug}`}>{loc(book.title_ar, book.title_en)}</Link></h3>
+        {book.author_name && <span className="au">{loc(book.author_name, book.author_name_en)}</span>}
         <span className="pr num">{kwd(book.final_price)}</span>
         <div className="row">
           {book.stock_status === 'out' ? (
-            <Link to={`/books/${book.slug}`} className="btn btn-outline btn-sm">أعلمني عند التوفر</Link>
+            <Link to={`/books/${book.slug}`} className="btn btn-outline btn-sm">{t('أعلمني عند التوفر')}</Link>
           ) : (
             <>
               <QtyPill small value={qty} max={book.max_quantity || 1} onChange={setQty} />
-              <Button size="sm" onClick={() => add(book, qty)}>أضف إلى السلة</Button>
+              <Button size="sm" onClick={() => add(book, qty)}>{t('أضف إلى السلة')}</Button>
             </>
           )}
         </div>
       </div>
-      <Link to={`/books/${book.slug}`} className="cv" aria-label={book.title_ar}><Cover3D src={book.cover_url} title={book.title_ar} shelf={book.shelf_color} /></Link>
+      <Link to={`/books/${book.slug}`} className="cv" aria-label={loc(book.title_ar, book.title_en)}><Cover3D src={book.cover_url} title={loc(book.title_ar, book.title_en)} shelf={book.shelf_color} /></Link>
       <span className="rank" aria-hidden="true">{arabicDigits[rank]}</span>
     </article>
   );
@@ -153,12 +154,12 @@ function QuoteBand({ book }: { book: Book & { description: string | null } }) {
     <section className="quote-band">
       <div className="container">
         <div>
-          <span className="eyebrow">سطر من إصداراتنا</span>
-          <blockquote>«{line}»</blockquote>
-          <div className="src">— من {book.shelf_color === 'poetry' ? 'ديوان' : 'كتاب'} «{book.title_ar}»{book.author_name ? `، ${book.author_name}` : ''}</div>
-          <Link to={`/books/${book.slug}`} className="btn btn-cream">تصفّح {book.shelf_color === 'poetry' ? 'الديوان' : 'الكتاب'}</Link>
+          <span className="eyebrow">{t('سطر من إصداراتنا')}</span>
+          <blockquote>{isEn ? `“${line}”` : `«${line}»`}</blockquote>
+          <div className="src">{t('— من')} {book.shelf_color === 'poetry' ? t('ديوان') : t('كتاب')} {isEn ? '“' : '«'}{loc(book.title_ar, book.title_en)}{isEn ? '”' : '»'}{book.author_name ? t('، {0}', loc(book.author_name, book.author_name_en)) : ''}</div>
+          <Link to={`/books/${book.slug}`} className="btn btn-cream">{t('تصفّح')} {book.shelf_color === 'poetry' ? t('الديوان') : t('الكتاب')}</Link>
         </div>
-        <Link to={`/books/${book.slug}`} className="cv" aria-label={book.title_ar}><Cover3D src={book.cover_url} title={book.title_ar} author={book.author_name} shelf={book.shelf_color} /></Link>
+        <Link to={`/books/${book.slug}`} className="cv" aria-label={loc(book.title_ar, book.title_en)}><Cover3D src={book.cover_url} title={loc(book.title_ar, book.title_en)} author={loc(book.author_name, book.author_name_en)} shelf={book.shelf_color} /></Link>
       </div>
     </section>
   );
@@ -169,21 +170,21 @@ function OffersShelf({ books }: { books: Book[] }) {
   return (
     <section className="home-section paper">
       <div className="container">
-        <SectionHead title="عروض الرف" sub="خصومات على كتب اخترناها لك — انظر البطاقة تحت كل كتاب" to="/offers" />
+        <SectionHead title={t('عروض الرف')} sub={t('خصومات على كتب اخترناها لك — انظر البطاقة تحت كل كتاب')} to="/offers" />
         <div className="tag-shelf">
           {[...books.slice(0, 5), ...Array(Math.max(0, 5 - books.length)).fill(null)].map((b: Book | null, i) => {
             if (!b) return <div key={`empty-${i}`} aria-hidden="true"><div className="stand" /><div className="board" /></div>;
             const pct = Math.round((1 - Number(b.final_price) / Number(b.price)) * 100);
             return (
               <div key={b.id}>
-                <div className="stand"><Link to={`/books/${b.slug}`} aria-label={b.title_ar}><Cover3D src={b.cover_url} title={b.title_ar} shelf={b.shelf_color} /></Link></div>
+                <div className="stand"><Link to={`/books/${b.slug}`} aria-label={loc(b.title_ar, b.title_en)}><Cover3D src={b.cover_url} title={loc(b.title_ar, b.title_en)} shelf={b.shelf_color} /></Link></div>
                 <div className="board" aria-hidden="true" />
                 <div className="price-tag">
                   <div className="pct">-{pct}%</div>
                   <div className="was num">{kwd(b.price)}</div>
                   <div className="now num">{kwd(b.final_price)}</div>
-                  <div className="t">{b.title_ar}</div>
-                  {b.stock_status !== 'out' && <button type="button" onClick={() => add(b)}><Icon name="bag" size={14} /> أضف إلى السلة</button>}
+                  <div className="t">{loc(b.title_ar, b.title_en)}</div>
+                  {b.stock_status !== 'out' && <button type="button" onClick={() => add(b)}><Icon name="bag" size={14} /> {t('أضف إلى السلة')}</button>}
                 </div>
               </div>
             );
@@ -202,7 +203,7 @@ export function Home() {
 
   if (home.isLoading) return <div style={{ background: 'var(--navy)', minHeight: 600 }}><Spinner /></div>;
   if (home.error) return <div className="container page"><ErrorState error={home.error} retry={() => home.refetch()} /></div>;
-  if (!h || !h.featured) return <div className="container page"><Empty title="الرفوف قيد التجهيز">نضيف الكتب قريباً، عد لزيارتنا.</Empty></div>;
+  if (!h || !h.featured) return <div className="container page"><Empty title={t('الرفوف قيد التجهيز')}>{t('نضيف الكتب قريباً، عد لزيارتنا.')}</Empty></div>;
 
   const others = [...h.bestsellers, ...h.new_arrivals].filter((b, i, all) => b.id !== h.featured!.id && all.findIndex((x) => x.id === b.id) === i);
   const best = (h.bestsellers.length ? h.bestsellers : h.new_arrivals).slice(0, 4);
@@ -213,7 +214,7 @@ export function Home() {
       {best.length > 0 && (
         <section className="home-section white">
           <div className="container">
-            <SectionHead title="الأكثر مبيعاً" sub="ترتيب هذا الأسبوع في الكويت" to="/bestsellers" />
+            <SectionHead title={t('الأكثر مبيعاً')} sub={t('ترتيب هذا الأسبوع في الكويت')} to="/bestsellers" />
             <div className="best-grid">{best.map((b, i) => <BestCard key={b.id} book={b} rank={i} />)}</div>
           </div>
         </section>

@@ -76,6 +76,7 @@ export interface StoreSettings {
   whatsapp_number: string;
   instagram_url: string;
   governorates: { name: string; areas: string[] }[];
+  currency_rates?: Record<string, number> | null;
 }
 
 export interface Home {
@@ -177,6 +178,7 @@ export interface Order {
 export interface AuthorSummary {
   id: number;
   name_ar: string;
+  name_en?: string | null;
   slug: string;
   photo_url: string | null;
   book_count?: number;

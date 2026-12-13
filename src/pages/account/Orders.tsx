@@ -6,15 +6,16 @@ import type { OrderSummary } from '../../api/types';
 import { BookCover } from '../../components/books';
 import { Badge, Empty, Pagination, Spinner, useTitle } from '../../components/ui';
 import { dateOnly, kwd, orderStatus } from '../../lib/format';
+import { t } from '../../i18n';
 
 const tabs = [
-  { id: 'current', label: 'الحالية' },
-  { id: 'completed', label: 'المكتملة' },
-  { id: 'cancelled', label: 'الملغاة' },
+  { id: 'current', label: t('الحالية') },
+  { id: 'completed', label: t('المكتملة') },
+  { id: 'cancelled', label: t('الملغاة') },
 ] as const;
 
 export function Orders() {
-  useTitle('طلباتي');
+  useTitle(t('طلباتي'));
   const [tab, setTab] = useState<(typeof tabs)[number]['id']>('current');
   const [page, setPage] = useState(1);
   const orders = useQuery({
@@ -33,7 +34,7 @@ export function Orders() {
         ))}
       </div>
       {orders.isLoading && <Spinner />}
-      {orders.data?.data.length === 0 && <Empty art="📦" title="لا توجد طلبات هنا"><Link to="/" className="btn btn-primary">تصفح الكتب</Link></Empty>}
+      {orders.data?.data.length === 0 && <Empty art="📦" title={t('لا توجد طلبات هنا')}><Link to="/" className="btn btn-primary">{t('تصفح الكتب')}</Link></Empty>}
       {!!orders.data?.data.length && (
         <div className="card">
           {orders.data.data.map((o) => (
@@ -41,7 +42,7 @@ export function Orders() {
               <BookCover src={o.cover_url} title="" />
               <div>
                 <div className="row wrap"><b className="num">{o.number}</b><Badge tone={orderStatus[o.status].tone}>{orderStatus[o.status].label}</Badge></div>
-                <div className="small muted">{dateOnly(o.created_at)} · {o.item_count} كتاب</div>
+                <div className="small muted">{dateOnly(o.created_at)} · {o.item_count} {t('كتاب')}</div>
               </div>
               <b className="num">{kwd(o.total)}</b>
             </Link>

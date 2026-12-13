@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { Page } from '../api/client';
+import { t } from '../i18n';
 
 type BtnVariant = 'primary' | 'accent' | 'outline' | 'ghost' | 'danger';
 
@@ -39,7 +40,7 @@ export function Badge({ tone, children }: { tone: 'green' | 'amber' | 'red' | 'b
 }
 
 export function Spinner() {
-  return <div className="center"><div className="spinner" role="status" aria-label="جارٍ التحميل" /></div>;
+  return <div className="center"><div className="spinner" role="status" aria-label={t('جارٍ التحميل')} /></div>;
 }
 
 export function Empty({ art = '📚', title, children }: { art?: string; title: string; children?: ReactNode }) {
@@ -56,18 +57,18 @@ export function ErrorState({ error, retry }: { error: unknown; retry?: () => voi
   const status = (error as { status?: number })?.status;
   if (status === 404) return <NotFoundBlock />;
   return (
-    <Empty art="⚠️" title="تعذر تحميل الصفحة">
-      <p>{(error as Error)?.message ?? 'حدث خطأ غير متوقع'}</p>
-      {retry && <Button variant="outline" onClick={retry}>حاول مرة أخرى</Button>}
+    <Empty art="⚠️" title={t('تعذر تحميل الصفحة')}>
+      <p>{(error as Error)?.message ?? t('حدث خطأ غير متوقع')}</p>
+      {retry && <Button variant="outline" onClick={retry}>{t('حاول مرة أخرى')}</Button>}
     </Empty>
   );
 }
 
 export function NotFoundBlock() {
   return (
-    <Empty art="🔖" title="هذه الصفحة غير موجودة">
-      <p>ربما نُقل الكتاب أو تغير الرابط.</p>
-      <Link to="/" className="btn btn-primary">العودة للرئيسية</Link>
+    <Empty art="🔖" title={t('هذه الصفحة غير موجودة')}>
+      <p>{t('ربما نُقل الكتاب أو تغير الرابط.')}</p>
+      <Link to="/" className="btn btn-primary">{t('العودة للرئيسية')}</Link>
     </Empty>
   );
 }
@@ -96,15 +97,15 @@ export function Pagination<T>({ page, onPage }: { page?: Page<T>; onPage: (p: nu
   if (pages <= 1) return null;
   const around = [...new Set([1, page.page - 1, page.page, page.page + 1, pages])].filter((p) => p >= 1 && p <= pages).sort((a, b) => a - b);
   return (
-    <nav className="pager" aria-label="الصفحات">
-      <button type="button" disabled={page.page <= 1} onClick={() => onPage(page.page - 1)} aria-label="السابق">›</button>
+    <nav className="pager" aria-label={t('الصفحات')}>
+      <button type="button" disabled={page.page <= 1} onClick={() => onPage(page.page - 1)} aria-label={t('السابق')}>›</button>
       {around.map((p, i) => (
         <span key={p} className="row" style={{ gap: 6 }}>
           {i > 0 && around[i - 1] !== p - 1 && <span className="muted">…</span>}
           <button type="button" className={p === page.page ? 'active' : ''} onClick={() => onPage(p)} aria-current={p === page.page ? 'page' : undefined}>{p}</button>
         </span>
       ))}
-      <button type="button" disabled={page.page >= pages} onClick={() => onPage(page.page + 1)} aria-label="التالي">‹</button>
+      <button type="button" disabled={page.page >= pages} onClick={() => onPage(page.page + 1)} aria-label={t('التالي')}>‹</button>
     </nav>
   );
 }
@@ -135,6 +136,6 @@ export const useToast = () => useContext(ToastCtx);
 /** Sets the browser tab title. */
 export function useTitle(title?: string | null) {
   useEffect(() => {
-    document.title = title ? `${title} | دار وجد` : 'دار وجد | مكتبة الكتب في الكويت';
+    document.title = title ? t('{0} | دار وجد', title) : t('دار وجد | مكتبة الكتب في الكويت');
   }, [title]);
 }

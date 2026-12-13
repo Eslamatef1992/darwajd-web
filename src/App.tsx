@@ -16,9 +16,10 @@ import { Contact } from './pages/Contact';
 import { Home } from './pages/Home';
 import { Listing } from './pages/Listing';
 import { StaticPage } from './pages/StaticPage';
+import { t } from './i18n';
 
 function NotFound() {
-  useTitle('الصفحة غير موجودة');
+  useTitle(t('الصفحة غير موجودة'));
   return <div className="container page"><NotFoundBlock /></div>;
 }
 
@@ -28,6 +29,7 @@ export function App() {
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="shelves/:slug" element={<Listing kind="shelf" />} />
+        <Route path="books" element={<Listing kind="all" />} />
         <Route path="bestsellers" element={<Listing kind="bestsellers" />} />
         <Route path="new" element={<Listing kind="new" />} />
         <Route path="offers" element={<Listing kind="offers" />} />

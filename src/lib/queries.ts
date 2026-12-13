@@ -1,10 +1,19 @@
+import { applyRates } from './region';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
 import type { Category, StoreSettings } from '../api/types';
 
 export function useSettings() {
-  return useQuery({ queryKey: ['settings'], queryFn: () => api<StoreSettings>('/settings'), staleTime: 5 * 60_000 });
+  return useQuery({
+    queryKey: ['settings'],
+    queryFn: async () => {
+      const s = await api<StoreSettings>('/settings');
+      applyRates(s.currency_rates);
+      return s;
+    },
+    staleTime: 5 * 60_000,
+  });
 }
 
 export function useCategories() {

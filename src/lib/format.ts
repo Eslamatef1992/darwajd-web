@@ -1,10 +1,26 @@
 import type { AddressInput, OrderStatus, PaymentMethod } from '../api/types';
+import { dateLocale, isEn, t } from '../i18n';
+import { country, countries } from './region';
 
-/** KWD with 3 decimals, shown as "د.ك 2.900" (isolated so it reads the same in any text direction). Values arrive from the API as strings. */
+/**
+ * A KWD amount (as stored) shown in the visitor's currency, e.g. "د.ك 2.900" or "ر.س 35.38".
+ * The text is direction-isolated so it reads the same inside Arabic or English text.
+ */
 export function kwd(value: string | number | null | undefined, withUnit = true): string {
-  const n = Number(value ?? 0);
-  const s = n.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-  return withUnit ? `\u2067${s} د.ك\u2069` : s;
+  return money(value, country.code, withUnit);
+}
+
+/** Always KWD: what the customer is actually charged. */
+export function kwdBase(value: string | number | null | undefined): string {
+  return money(value, 'KW', true);
+}
+
+function money(value: string | number | null | undefined, code: string, withUnit: boolean): string {
+  const c = countries.find((x) => x.code === code) ?? countries[0];
+  const n = Number(value ?? 0) * c.rate;
+  const s = n.toLocaleString('en-US', { minimumFractionDigits: c.decimals, maximumFractionDigits: c.decimals });
+  if (!withUnit) return s;
+  return isEn ? `\u2066${c.unitEn} ${s}\u2069` : `\u2067${s} ${c.unit}\u2069`;
 }
 
 /** Fils (integer) helpers so cart maths stays exact. */
@@ -14,39 +30,39 @@ export const fromFils = (f: number) => (f / 1000).toFixed(3);
 const tz = 'Asia/Kuwait';
 export function dateOnly(v: string | null | undefined): string {
   if (!v) return '—';
-  return new Date(v).toLocaleDateString('ar-KW-u-nu-latn', { timeZone: tz, day: 'numeric', month: 'long', year: 'numeric' });
+  return new Date(v).toLocaleDateString(dateLocale, { timeZone: tz, day: 'numeric', month: 'long', year: 'numeric' });
 }
 export function dateTime(v: string | null | undefined): string {
   if (!v) return '—';
-  return new Date(v).toLocaleString('ar-KW-u-nu-latn', { timeZone: tz, day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return new Date(v).toLocaleString(dateLocale, { timeZone: tz, day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 type Tone = 'green' | 'amber' | 'red' | 'blue' | 'gray';
 export const orderStatus: Record<OrderStatus, { label: string; tone: Tone }> = {
-  pending_payment: { label: 'بانتظار الدفع', tone: 'amber' },
-  payment_failed: { label: 'لم يكتمل الدفع', tone: 'red' },
-  paid: { label: 'تم الدفع', tone: 'blue' },
-  processing: { label: 'قيد التجهيز', tone: 'blue' },
-  shipped: { label: 'في الطريق إليك', tone: 'amber' },
-  delivered: { label: 'تم التوصيل', tone: 'green' },
-  cancelled: { label: 'ملغي', tone: 'gray' },
-  refunded: { label: 'مسترجع', tone: 'gray' },
+  pending_payment: { label: t('بانتظار الدفع'), tone: 'amber' },
+  payment_failed: { label: t('لم يكتمل الدفع'), tone: 'red' },
+  paid: { label: t('تم الدفع'), tone: 'blue' },
+  processing: { label: t('قيد التجهيز'), tone: 'blue' },
+  shipped: { label: t('في الطريق إليك'), tone: 'amber' },
+  delivered: { label: t('تم التوصيل'), tone: 'green' },
+  cancelled: { label: t('ملغي'), tone: 'gray' },
+  refunded: { label: t('مسترجع'), tone: 'gray' },
 };
 
 export const paymentMethods: { id: PaymentMethod; label: string; hint: string }[] = [
-  { id: 'knet', label: 'كي نت', hint: 'بطاقات البنوك الكويتية' },
-  { id: 'cc', label: 'فيزا / ماستركارد', hint: 'بطاقات الائتمان' },
-  { id: 'apple-pay', label: 'Apple Pay', hint: 'من أجهزة آبل' },
-  { id: 'google-pay', label: 'Google Pay', hint: 'من أجهزة أندرويد' },
+  { id: 'knet', label: t('كي نت'), hint: t('بطاقات البنوك الكويتية') },
+  { id: 'cc', label: t('فيزا / ماستركارد'), hint: t('بطاقات الائتمان') },
+  { id: 'apple-pay', label: 'Apple Pay', hint: t('من أجهزة آبل') },
+  { id: 'google-pay', label: 'Google Pay', hint: t('من أجهزة أندرويد') },
 ];
 export const paymentLabel = (m: string | null | undefined) =>
   paymentMethods.find((p) => p.id === m)?.label ?? ({ 'samsung-pay': 'Samsung Pay' } as Record<string, string>)[m ?? ''] ?? m ?? '—';
 
 export function addressLine(a: Partial<AddressInput> | null | undefined): string {
   if (!a) return '';
-  return [a.governorate, a.area, a.block && `قطعة ${a.block}`, a.street && `شارع ${a.street}`, a.avenue && `جادة ${a.avenue}`, a.house && `منزل ${a.house}`, a.floor && `دور ${a.floor}`, a.flat && `شقة ${a.flat}`]
+  return [a.governorate, a.area, a.block && t('قطعة {0}', a.block), a.street && t('شارع {0}', a.street), a.avenue && t('جادة {0}', a.avenue), a.house && t('منزل {0}', a.house), a.floor && t('دور {0}', a.floor), a.flat && t('شقة {0}', a.flat)]
     .filter(Boolean)
-    .join('، ');
+    .join(t('، '));
 }
 
 /** Normalises a Kuwait mobile to 8 digits for display/input. */
@@ -56,9 +72,9 @@ export function localPhone(p: string | null | undefined): string {
 
 /** Arabic plural for book counts. */
 export function booksCount(n: number): string {
-  if (n === 0) return 'لا توجد كتب';
-  if (n === 1) return 'كتاب واحد';
-  if (n === 2) return 'كتابان';
-  if (n <= 10) return `${n} كتب`;
-  return `${n} كتاباً`;
+  if (n === 0) return t('لا توجد كتب');
+  if (n === 1) return t('كتاب واحد');
+  if (n === 2) return t('كتابان');
+  if (n <= 10) return t('{0} كتب', n);
+  return t('{0} كتاباً', n);
 }

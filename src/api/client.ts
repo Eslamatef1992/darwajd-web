@@ -1,4 +1,5 @@
 const BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+import { t } from '../i18n';
 const TOKEN_KEY = 'darwajd.customer';
 
 export class ApiError extends Error {
@@ -51,45 +52,45 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
       body: opts.body ? JSON.stringify(opts.body) : undefined,
     });
   } catch {
-    throw new ApiError(0, 'network_error', 'تعذر الاتصال بالخادم. تحقق من اتصالك بالإنترنت.');
+    throw new ApiError(0, 'network_error', t('تعذر الاتصال بالخادم. تحقق من اتصالك بالإنترنت.'));
   }
   if (res.status === 401 && token) onUnauthorized?.();
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     const e = body?.error ?? {};
-    throw new ApiError(res.status, e.code ?? 'http_error', errorText[e.code] ?? (res.status >= 500 ? 'حدث خطأ في الخادم، حاول مرة أخرى' : e.message ?? 'حدث خطأ غير متوقع'), e.details);
+    throw new ApiError(res.status, e.code ?? 'http_error', errorText[e.code] ?? (res.status >= 500 ? t('حدث خطأ في الخادم، حاول مرة أخرى') : e.message ?? t('حدث خطأ غير متوقع')), e.details);
   }
   return body as T;
 }
 
 /** Arabic messages for the API error codes customers can see. */
 const errorText: Record<string, string> = {
-  invalid_credentials: 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
-  unauthenticated: 'الرجاء تسجيل الدخول',
-  validation_error: 'تحقق من الحقول المظللة',
-  insufficient_stock: 'الكمية المتوفرة لا تكفي',
-  cart_changed: 'تغيرت الكميات المتوفرة لبعض الكتب في سلتك',
-  empty_cart: 'سلتك فارغة',
-  invalid_coupon: 'لا يمكن استخدام هذا الكوبون',
-  email_taken: 'يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول بدلاً من ذلك',
-  invalid_token: 'رابط إعادة التعيين غير صالح أو انتهت صلاحيته',
-  not_cancellable: 'لا يمكن إلغاء هذا الطلب من هنا، تواصل معنا',
-  not_payable: 'هذا الطلب لا ينتظر الدفع',
-  payment_start_failed: 'تعذر بدء عملية الدفع، حاول مرة أخرى',
-  upayments_error: 'تعذر بدء عملية الدفع، حاول مرة أخرى',
-  upayments_not_configured: 'الدفع الإلكتروني غير متاح حالياً',
-  login_required: 'سجّل الدخول لاستخدام عنوان محفوظ',
-  not_found: 'غير موجود',
-  network_error: 'تعذر الاتصال بالخادم',
+  invalid_credentials: t('البريد الإلكتروني أو كلمة المرور غير صحيحة'),
+  unauthenticated: t('الرجاء تسجيل الدخول'),
+  validation_error: t('تحقق من الحقول المظللة'),
+  insufficient_stock: t('الكمية المتوفرة لا تكفي'),
+  cart_changed: t('تغيرت الكميات المتوفرة لبعض الكتب في سلتك'),
+  empty_cart: t('سلتك فارغة'),
+  invalid_coupon: t('لا يمكن استخدام هذا الكوبون'),
+  email_taken: t('يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول بدلاً من ذلك'),
+  invalid_token: t('رابط إعادة التعيين غير صالح أو انتهت صلاحيته'),
+  not_cancellable: t('لا يمكن إلغاء هذا الطلب من هنا، تواصل معنا'),
+  not_payable: t('هذا الطلب لا ينتظر الدفع'),
+  payment_start_failed: t('تعذر بدء عملية الدفع، حاول مرة أخرى'),
+  upayments_error: t('تعذر بدء عملية الدفع، حاول مرة أخرى'),
+  upayments_not_configured: t('الدفع الإلكتروني غير متاح حالياً'),
+  login_required: t('سجّل الدخول لاستخدام عنوان محفوظ'),
+  not_found: t('غير موجود'),
+  network_error: t('تعذر الاتصال بالخادم'),
 };
 
 /** Field messages come from the API in English; show the common ones in Arabic. */
 function fieldText(m: string): string {
-  if (/kuwait mobile/i.test(m)) return 'أدخل رقم جوال كويتي من 8 أرقام';
-  if (/email/i.test(m)) return 'أدخل بريداً إلكترونياً صحيحاً';
-  if (/at least 8|>=8/i.test(m)) return 'كلمة المرور 8 أحرف على الأقل';
-  if (/required|expected string/i.test(m)) return 'هذا الحقل مطلوب';
-  if (/too small|>=1|>=2|at least/i.test(m)) return 'هذا الحقل مطلوب';
+  if (/kuwait mobile/i.test(m)) return t('أدخل رقم جوال كويتي من 8 أرقام');
+  if (/email/i.test(m)) return t('أدخل بريداً إلكترونياً صحيحاً');
+  if (/at least 8|>=8/i.test(m)) return t('كلمة المرور 8 أحرف على الأقل');
+  if (/required|expected string/i.test(m)) return t('هذا الحقل مطلوب');
+  if (/too small|>=1|>=2|at least/i.test(m)) return t('هذا الحقل مطلوب');
   return m;
 }
 

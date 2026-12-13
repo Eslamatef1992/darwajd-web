@@ -1,3 +1,4 @@
+import { CategoriesMenu, CountryMenu, LanguageButton } from './HeaderMenus';
 import { CONTACT_EMAIL } from '../lib/queries';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
@@ -11,11 +12,12 @@ import { useCategories, useDebounced, useSettings, whatsappLink } from '../lib/q
 import { useQuote } from '../cart/useQuote';
 import { BookCover, Cover3D, QtyStepper } from './books';
 import { Icon, LogoMark, WhatsAppIcon } from './icons';
-import { Button, useToast } from './ui';
+import { Button } from './ui';
+import { t, loc } from '../i18n';
 
 export function Logo() {
   return (
-    <Link to="/" className="logo" aria-label="دار وجد، الصفحة الرئيسية">
+    <Link to="/" className="logo" aria-label={t('دار وجد، الصفحة الرئيسية')}>
       <LogoMark />
     </Link>
   );
@@ -57,39 +59,39 @@ function SearchBox({ open, onDone }: { open: boolean; onDone: () => void }) {
       <input
         ref={inputRef}
         type="search"
-        placeholder="ماذا تريد أن تقرأ اليوم؟"
-        aria-label="بحث"
+        placeholder={t('ماذا تريد أن تقرأ اليوم؟')}
+        aria-label={t('بحث')}
         value={q}
         onChange={(e) => setQ(e.target.value)}
         onFocus={() => setFocus(true)}
         onBlur={() => setTimeout(() => setFocus(false), 150)}
       />
-      <select className="scope" aria-label="نطاق البحث" value={scope} onChange={(e) => setScope(e.target.value as typeof scope)}>
-        <option value="all">الكل</option>
-        <option value="books">الكتب</option>
-        <option value="authors">الكتّاب</option>
+      <select className="scope" aria-label={t('نطاق البحث')} value={scope} onChange={(e) => setScope(e.target.value as typeof scope)}>
+        <option value="all">{t('الكل')}</option>
+        <option value="books">{t('الكتب')}</option>
+        <option value="authors">{t('الكتّاب')}</option>
       </select>
       {show && (
         <div className="suggest">
-          {s.books.length > 0 && <h4>كتب</h4>}
+          {s.books.length > 0 && <h4>{t('كتب')}</h4>}
           {s.books.map((b) => (
             <a key={b.id} href={`/books/${b.slug}`} onMouseDown={(e) => { e.preventDefault(); go(`/books/${b.slug}`); }}>
-              <Cover3D src={b.cover_url} title={b.title_ar} shelf={b.shelf_color} className="mini-cover" />
+              <Cover3D src={b.cover_url} title={loc(b.title_ar, b.title_en)} shelf={b.shelf_color} className="mini-cover" />
               <span>
-                <b style={{ fontWeight: 500 }}>{b.title_ar}</b>
-                <div className="small muted">{b.author_name} · <span className="num">{kwd(b.final_price)}</span></div>
+                <b style={{ fontWeight: 500 }}>{loc(b.title_ar, b.title_en)}</b>
+                <div className="small muted">{loc(b.author_name, b.author_name_en)} · <span className="num">{kwd(b.final_price)}</span></div>
               </span>
             </a>
           ))}
-          {s.authors.length > 0 && <h4>كتّاب</h4>}
+          {s.authors.length > 0 && <h4>{t('كتّاب')}</h4>}
           {s.authors.map((a) => (
             <a key={a.id} href={`/authors/${a.slug}`} onMouseDown={(e) => { e.preventDefault(); go(`/authors/${a.slug}`); }}>
               <span className="avatar sm">{a.photo_url ? <img src={a.photo_url} alt="" className="avatar sm" /> : a.name_ar[0]}</span>
-              {a.name_ar}
+              {loc(a.name_ar, a.name_en)}
             </a>
           ))}
           <a href={`/search?q=${encodeURIComponent(q)}`} onMouseDown={(e) => { e.preventDefault(); go(`/search?q=${encodeURIComponent(q.trim())}`); }}>
-            <Icon name="search" size={18} /> كل النتائج عن «{q.trim()}»
+            <Icon name="search" size={18} /> {t('كل النتائج عن «')}{q.trim()}»
           </a>
         </div>
       )}
@@ -97,20 +99,10 @@ function SearchBox({ open, onDone }: { open: boolean; onDone: () => void }) {
   );
 }
 
-function KuwaitFlag() {
-  return (
-    <svg className="flag-kw" viewBox="0 0 30 15" aria-hidden="true">
-      <rect width="30" height="5" fill="#007a3d" /><rect y="5" width="30" height="5" fill="#fff" /><rect y="10" width="30" height="5" fill="#ce1126" />
-      <path d="M0 0l7.5 5v5L0 15z" fill="#000" />
-    </svg>
-  );
-}
-
 function Header({ dark }: { dark: boolean }) {
   const { count, openDrawer } = useCart();
   const { customer } = useAuth();
   const cats = useCategories();
-  const toast = useToast();
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const location = useLocation();
@@ -122,16 +114,16 @@ function Header({ dark }: { dark: boolean }) {
   return (
     <header className={`site-header ${dark ? 'dark' : ''}`}>
       <div className="container hdr-main">
-        <button type="button" className="circle-btn menu-toggle" aria-label="القائمة" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+        <button type="button" className="circle-btn menu-toggle" aria-label={t('القائمة')} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
           <Icon name={menu ? 'close' : 'menu'} />
         </button>
         <Logo />
         <SearchBox open={search} onDone={() => setSearch(false)} />
         <div className="hdr-actions">
-          <button type="button" className="circle-btn search-toggle" aria-label="بحث" onClick={() => setSearch((s) => !s)}><Icon name="search" size={20} /></button>
-          <Link to={customer ? '/account' : '/login'} className="pill-btn"><Icon name="user" size={18} /> {customer ? customer.name?.split(' ')[0] || 'حسابي' : 'تسجيل الدخول'}</Link>
-          <Link to={customer ? '/account/favourites' : '/login?next=/account/favourites'} className="circle-btn fav" aria-label="المفضلة"><Icon name="heart" size={20} /></Link>
-          <button type="button" className="circle-btn" aria-label={`السلة، ${count} كتب`} onClick={openDrawer}>
+          <button type="button" className="circle-btn search-toggle" aria-label={t('بحث')} onClick={() => setSearch((s) => !s)}><Icon name="search" size={20} /></button>
+          <Link to={customer ? '/account' : '/login'} className="pill-btn"><Icon name="user" size={18} /> {customer ? customer.name?.split(' ')[0] || t('حسابي') : t('تسجيل الدخول')}</Link>
+          <Link to={customer ? '/account/favourites' : '/login?next=/account/favourites'} className="circle-btn fav" aria-label={t('المفضلة')}><Icon name="heart" size={20} /></Link>
+          <button type="button" className="circle-btn" aria-label={t('السلة، {0} كتب', count)} onClick={openDrawer}>
             <Icon name="bag" size={20} />
             {count > 0 && <span className="count num">{count}</span>}
           </button>
@@ -139,52 +131,44 @@ function Header({ dark }: { dark: boolean }) {
       </div>
       <div className="hdr-nav">
         <div className="container">
-          <nav aria-label="الأقسام">
-            <NavLink to="/" end>الرئيسية</NavLink>
-            <div className={`dd ${inShelves ? 'active' : ''}`}>
-              <button type="button" aria-haspopup="true">الأقسام <span aria-hidden="true" style={{ fontSize: 10 }}>⌄</span></button>
-              <div className="dd-menu">
-                {(cats.data ?? []).map((c) => (
-                  <Link key={c.id} to={`/shelves/${c.slug}`} style={{ ['--shelf' as string]: `var(--shelf-${c.shelf_color})` }}><i />{c.name_ar}<span className="spacer" /><span className="small muted num">{c.book_count}</span></Link>
-                ))}
-                <Link to="/authors"><i style={{ background: 'var(--paper-400)' }} />الكتّاب</Link>
-              </div>
-            </div>
-            <NavLink to="/bestsellers">الأكثر مبيعاً</NavLink>
-            <NavLink to="/new">وصل حديثاً</NavLink>
-            <NavLink to="/offers">العروض</NavLink>
-            <NavLink to="/contact">تواصل معنا</NavLink>
+          <nav aria-label={t('الأقسام')}>
+            <NavLink to="/" end>{t('الرئيسية')}</NavLink>
+            <CategoriesMenu active={inShelves} />
+            <NavLink to="/bestsellers">{t('الأكثر مبيعاً')}</NavLink>
+            <NavLink to="/new">{t('وصل حديثاً')}</NavLink>
+            <NavLink to="/offers">{t('العروض')}</NavLink>
+            <NavLink to="/contact">{t('تواصل معنا')}</NavLink>
           </nav>
           <div className="end">
-            <button type="button" className="pill-btn" onClick={() => toast('النسخة الإنجليزية قريباً')}><Icon name="globe" size={16} /> English</button>
+            <LanguageButton />
             <span className="sep-v" />
-            <span className="pill-btn" title="نوصل داخل الكويت"><KuwaitFlag /> الكويت</span>
+            <CountryMenu />
           </div>
         </div>
       </div>
-      <nav className={`mobile-nav ${menu ? 'open' : ''}`} aria-label="القائمة">
-        <Link to="/">الرئيسية</Link>
-        {(cats.data ?? []).map((c) => <Link key={c.id} to={`/shelves/${c.slug}`}>{c.name_ar}</Link>)}
-        <Link to="/bestsellers">الأكثر مبيعاً</Link>
-        <Link to="/new">وصل حديثاً</Link>
-        <Link to="/offers">العروض</Link>
-        <Link to="/authors">الكتّاب</Link>
-        <Link to={customer ? '/account' : '/login'}>{customer ? 'حسابي' : 'تسجيل الدخول'}</Link>
-        <Link to={customer ? '/account/favourites' : '/login?next=/account/favourites'}>المفضلة</Link>
-        <Link to="/contact">تواصل معنا</Link>
+      <nav className={`mobile-nav ${menu ? 'open' : ''}`} aria-label={t('القائمة')}>
+        <Link to="/">{t('الرئيسية')}</Link>
+        {(cats.data ?? []).map((c) => <Link key={c.id} to={`/shelves/${c.slug}`}>{loc(c.name_ar, c.name_en)}</Link>)}
+        <Link to="/bestsellers">{t('الأكثر مبيعاً')}</Link>
+        <Link to="/new">{t('وصل حديثاً')}</Link>
+        <Link to="/offers">{t('العروض')}</Link>
+        <Link to="/authors">{t('الكتّاب')}</Link>
+        <Link to={customer ? '/account' : '/login'}>{customer ? t('حسابي') : t('تسجيل الدخول')}</Link>
+        <Link to={customer ? '/account/favourites' : '/login?next=/account/favourites'}>{t('المفضلة')}</Link>
+        <Link to="/contact">{t('تواصل معنا')}</Link>
       </nav>
     </header>
   );
 }
 
 export function FreeShippingProgress({ subtotal, threshold }: { subtotal: string; threshold: string }) {
-  const t = toFils(threshold);
-  if (t <= 0) return null;
-  const left = t - toFils(subtotal);
-  const pct = Math.min(100, Math.round((toFils(subtotal) / t) * 100));
+  const th = toFils(threshold);
+  if (th <= 0) return null;
+  const left = th - toFils(subtotal);
+  const pct = Math.min(100, Math.round((toFils(subtotal) / th) * 100));
   return (
     <div className="ship-progress">
-      {left > 0 ? <>أضف كتباً بقيمة <b className="num">{kwd(left / 1000)}</b> واحصل على توصيل مجاني</> : <b style={{ color: 'var(--green-dark)' }}>🎉 طلبك مؤهل للتوصيل المجاني</b>}
+      {left > 0 ? <>{t('أضف كتباً بقيمة')} <b className="num">{kwd(left / 1000)}</b> {t('واحصل على توصيل مجاني')}</> : <b style={{ color: 'var(--green-dark)' }}>{t('🎉 طلبك مؤهل للتوصيل المجاني')}</b>}
       <i><b style={{ width: `${pct}%` }} /></i>
     </div>
   );
@@ -213,18 +197,18 @@ function CartDrawer() {
   return (
     <>
       <div className="overlay" onClick={closeDrawer} />
-      <aside className="drawer" role="dialog" aria-modal="true" aria-label="سلة التسوق">
+      <aside className="drawer" role="dialog" aria-modal="true" aria-label={t('سلة التسوق')}>
         <div className="drawer-head">
-          <h3>سلتك</h3>
-          <button type="button" className="icon-btn" onClick={closeDrawer} aria-label="إغلاق"><Icon name="close" /></button>
+          <h3>{t('سلتك')}</h3>
+          <button type="button" className="icon-btn" onClick={closeDrawer} aria-label={t('إغلاق')}><Icon name="close" /></button>
         </div>
         <div className="drawer-body">
           {lines.length === 0 ? (
             <div className="empty">
               <div className="art">🛒</div>
-              <h3>سلتك فارغة</h3>
-              <p>ابدأ بإضافة كتابك القادم.</p>
-              <Button onClick={() => go('/')}>تصفح الكتب</Button>
+              <h3>{t('سلتك فارغة')}</h3>
+              <p>{t('ابدأ بإضافة كتابك القادم.')}</p>
+              <Button onClick={() => go('/')}>{t('تصفح الكتب')}</Button>
             </div>
           ) : (
             lines.map((l) => {
@@ -234,14 +218,14 @@ function CartDrawer() {
                 <div className="cart-item" key={l.book_id}>
                   <BookCover src={l.cover_url} title={l.title} shelf={l.shelf_color} />
                   <div>
-                    <Link to={`/books/${l.slug}`} className="t" onClick={closeDrawer}>{l.title}</Link>
-                    {l.author_name && <div className="small muted">{l.author_name}</div>}
+                    <Link to={`/books/${l.slug}`} className="t" onClick={closeDrawer}>{loc(l.title, l.title_en)}</Link>
+                    {l.author_name && <div className="small muted">{loc(l.author_name, l.author_name_en)}</div>}
                     <div style={{ marginTop: 8 }}><QtyStepper value={l.quantity} max={Math.min(20, ql?.stock ?? l.max_quantity ?? 20) || 1} onChange={(n) => setQty(l.book_id, n)} /></div>
-                    {short && <div className="small" style={{ color: 'var(--red-dark)', marginTop: 4 }}>{short.available > 0 ? `المتوفر ${short.available} فقط` : 'نفدت الكمية'}</div>}
+                    {short && <div className="small" style={{ color: 'var(--red-dark)', marginTop: 4 }}>{short.available > 0 ? t('المتوفر {0} فقط', short.available) : t('نفدت الكمية')}</div>}
                   </div>
                   <div style={{ textAlign: 'left' }}>
                     <div className="num" style={{ fontWeight: 600 }}>{kwd(ql?.line_total ?? (toFils(l.price) * l.quantity) / 1000)}</div>
-                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => remove(l.book_id)} aria-label={`حذف ${l.title}`}><Icon name="trash" size={16} /></button>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => remove(l.book_id)} aria-label={t('حذف {0}', l.title)}><Icon name="trash" size={16} /></button>
                   </div>
                 </div>
               );
@@ -251,9 +235,9 @@ function CartDrawer() {
         {lines.length > 0 && (
           <div className="drawer-foot">
             {q && <FreeShippingProgress subtotal={fromDiscounted(q.subtotal, q.discount)} threshold={q.free_shipping_threshold} />}
-            <div className="row"><span>المجموع</span><span className="spacer" /><b className="num">{kwd(q?.subtotal ?? 0)}</b></div>
-            <Button size="lg" block onClick={() => go('/checkout')} disabled={!!q?.unavailable.length}>إتمام الطلب</Button>
-            <Button variant="outline" block onClick={() => go('/cart')}>عرض السلة</Button>
+            <div className="row"><span>{t('المجموع')}</span><span className="spacer" /><b className="num">{kwd(q?.subtotal ?? 0)}</b></div>
+            <Button size="lg" block onClick={() => go('/checkout')} disabled={!!q?.unavailable.length}>{t('إتمام الطلب')}</Button>
+            <Button variant="outline" block onClick={() => go('/cart')}>{t('عرض السلة')}</Button>
           </div>
         )}
       </aside>
@@ -274,33 +258,33 @@ function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div>
-            <Link to="/" className="logo" aria-label="دار وجد"><LogoMark large /></Link>
-            <p className="about">دار وجد للنشر والتوزيع — نختار الكتب وننشرها ونطبعها، ونوصلها إلى باب بيتك في الكويت.</p>
+            <Link to="/" className="logo" aria-label={t('دار وجد')}><LogoMark large /></Link>
+            <p className="about">{t('دار وجد للنشر والتوزيع — نختار الكتب وننشرها ونطبعها، ونوصلها إلى باب بيتك في الكويت.')}</p>
           </div>
           <div>
-            <h4>الأقسام</h4>
-            <ul>{(cats.data ?? []).map((c) => <li key={c.id}><Link to={`/shelves/${c.slug}`}>{c.name_ar}</Link></li>)}</ul>
+            <h4>{t('الأقسام')}</h4>
+            <ul>{(cats.data ?? []).map((c) => <li key={c.id}><Link to={`/shelves/${c.slug}`}>{loc(c.name_ar, c.name_en)}</Link></li>)}</ul>
           </div>
           <div>
-            <h4>المساعدة</h4>
+            <h4>{t('المساعدة')}</h4>
             <ul>
-              <li><Link to={customer ? '/account/orders' : '/login?next=/account/orders'}>أين طلبي؟</Link></li>
-              <li><Link to="/pages/shipping">التوصيل</Link></li>
-              <li><Link to="/contact#faq">الأسئلة الأكثر شيوعاً</Link></li>
+              <li><Link to={customer ? '/account/orders' : '/login?next=/account/orders'}>{t('أين طلبي؟')}</Link></li>
+              <li><Link to="/pages/shipping">{t('التوصيل')}</Link></li>
+              <li><Link to="/contact#faq">{t('الأسئلة الأكثر شيوعاً')}</Link></li>
             </ul>
           </div>
           <div>
-            <h4>تواصل معنا</h4>
+            <h4>{t('تواصل معنا')}</h4>
             <ul>
               {s?.whatsapp_number && <li><a href={wa ?? '#'} target="_blank" rel="noreferrer" className="num" dir="ltr">{s.whatsapp_number.replace(/^\+?965(\d{4})(\d{4})$/, "+965 $1 $2")}</a></li>}
               <li><a href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</a></li>
-              <li>الكويت</li>
+              <li>{t('الكويت')}</li>
             </ul>
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} دار وجد للنشر والتوزيع. جميع الحقوق محفوظة.</span>
-          <span><Link to="/pages/terms">الشروط والأحكام</Link> · <Link to="/pages/privacy">سياسة الخصوصية</Link></span>
+          <span>© {new Date().getFullYear()} {t('دار وجد للنشر والتوزيع. جميع الحقوق محفوظة.')}</span>
+          <span><Link to="/pages/terms">{t('الشروط والأحكام')}</Link> · <Link to="/pages/privacy">{t('سياسة الخصوصية')}</Link></span>
         </div>
       </div>
     </footer>
@@ -310,21 +294,21 @@ function Footer() {
 export function Layout() {
   const settings = useSettings();
   const location = useLocation();
-  const wa = whatsappLink(settings.data?.whatsapp_number, 'مرحباً دار وجد');
+  const wa = whatsappLink(settings.data?.whatsapp_number, t('مرحباً دار وجد'));
   useEffect(() => {
     if (!location.hash) window.scrollTo(0, 0);
   }, [location.pathname, location.hash]);
   return (
     <>
-      <a href="#main" className="sr-only">تخطَّ إلى المحتوى</a>
-      <div className="announce"><Icon name="truck" size={18} /> نوصل إلى باب بيتك في جميع مناطق الكويت</div>
+      <a href="#main" className="sr-only">{t('تخطَّ إلى المحتوى')}</a>
+      <div className="announce"><Icon name="truck" size={18} /> {t('نوصل إلى باب بيتك في جميع مناطق الكويت')}</div>
       <Header dark={location.pathname === '/'} />
       <main id="main">
         <Outlet />
       </main>
       <Footer />
       <CartDrawer />
-      {wa && <a className="wa-float" href={wa} target="_blank" rel="noreferrer" aria-label="تواصل عبر واتساب"><WhatsAppIcon size={26} /></a>}
+      {wa && <a className="wa-float" href={wa} target="_blank" rel="noreferrer" aria-label={t('تواصل عبر واتساب')}><WhatsAppIcon size={26} /></a>}
     </>
   );
 }

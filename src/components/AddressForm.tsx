@@ -1,6 +1,7 @@
 import type { AddressInput } from '../api/types';
 import { useSettings } from '../lib/queries';
 import { Field, Input, Select } from './ui';
+import { t } from '../i18n';
 
 export const emptyAddress: AddressInput = { label: '', governorate: '', area: '', block: '', street: '', avenue: '', house: '', floor: '', flat: '', notes: '' };
 
@@ -14,32 +15,32 @@ export function AddressFields({ value, onChange, errors = {}, prefix = '' }: { v
   return (
     <div className="stack">
       <div className="grid-2">
-        <Field label="المحافظة" error={err('governorate')} htmlFor="a-gov">
+        <Field label={t('المحافظة')} error={err('governorate')} htmlFor="a-gov">
           <Select id="a-gov" required value={value.governorate} onChange={set('governorate')}>
-            <option value="">اختر المحافظة</option>
+            <option value="">{t('اختر المحافظة')}</option>
             {govs.map((g) => <option key={g.name} value={g.name}>{g.name}</option>)}
           </Select>
         </Field>
-        <Field label="المنطقة" error={err('area')} htmlFor="a-area">
+        <Field label={t('المنطقة')} error={err('area')} htmlFor="a-area">
           {areas.length > 0 ? (
             <Select id="a-area" required value={value.area} onChange={set('area')}>
-              <option value="">اختر المنطقة</option>
+              <option value="">{t('اختر المنطقة')}</option>
               {areas.map((a) => <option key={a}>{a}</option>)}
             </Select>
           ) : <Input id="a-area" required value={value.area} onChange={set('area')} invalid={!!err('area')} />}
         </Field>
       </div>
       <div className="grid-3">
-        <Field label="القطعة" error={err('block')} htmlFor="a-block"><Input id="a-block" required inputMode="numeric" value={value.block} onChange={set('block')} invalid={!!err('block')} /></Field>
-        <Field label="الشارع" error={err('street')} htmlFor="a-street"><Input id="a-street" required value={value.street} onChange={set('street')} invalid={!!err('street')} /></Field>
-        <Field label="الجادة (اختياري)" htmlFor="a-avenue"><Input id="a-avenue" value={value.avenue ?? ''} onChange={set('avenue')} /></Field>
+        <Field label={t('القطعة')} error={err('block')} htmlFor="a-block"><Input id="a-block" required inputMode="numeric" value={value.block} onChange={set('block')} invalid={!!err('block')} /></Field>
+        <Field label={t('الشارع')} error={err('street')} htmlFor="a-street"><Input id="a-street" required value={value.street} onChange={set('street')} invalid={!!err('street')} /></Field>
+        <Field label={t('الجادة (اختياري)')} htmlFor="a-avenue"><Input id="a-avenue" value={value.avenue ?? ''} onChange={set('avenue')} /></Field>
       </div>
       <div className="grid-3">
-        <Field label="المنزل / المبنى" error={err('house')} htmlFor="a-house"><Input id="a-house" required value={value.house} onChange={set('house')} invalid={!!err('house')} /></Field>
-        <Field label="الدور (اختياري)" htmlFor="a-floor"><Input id="a-floor" value={value.floor ?? ''} onChange={set('floor')} /></Field>
-        <Field label="الشقة (اختياري)" htmlFor="a-flat"><Input id="a-flat" value={value.flat ?? ''} onChange={set('flat')} /></Field>
+        <Field label={t('المنزل / المبنى')} error={err('house')} htmlFor="a-house"><Input id="a-house" required value={value.house} onChange={set('house')} invalid={!!err('house')} /></Field>
+        <Field label={t('الدور (اختياري)')} htmlFor="a-floor"><Input id="a-floor" value={value.floor ?? ''} onChange={set('floor')} /></Field>
+        <Field label={t('الشقة (اختياري)')} htmlFor="a-flat"><Input id="a-flat" value={value.flat ?? ''} onChange={set('flat')} /></Field>
       </div>
-      <Field label="ملاحظات للمندوب (اختياري)" htmlFor="a-notes"><Input id="a-notes" value={value.notes ?? ''} onChange={set('notes')} maxLength={255} /></Field>
+      <Field label={t('ملاحظات للمندوب (اختياري)')} htmlFor="a-notes"><Input id="a-notes" value={value.notes ?? ''} onChange={set('notes')} maxLength={255} /></Field>
     </div>
   );
 }

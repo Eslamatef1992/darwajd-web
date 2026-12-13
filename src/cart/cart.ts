@@ -3,9 +3,11 @@ export interface CartLine {
   book_id: number;
   quantity: number;
   title: string;
+  title_en?: string | null;
   slug: string;
   cover_url: string | null;
   author_name: string | null;
+  author_name_en?: string | null;
   price: string;
   max_quantity: number;
   shelf_color?: string | null;

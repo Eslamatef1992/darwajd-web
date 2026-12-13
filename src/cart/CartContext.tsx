@@ -38,7 +38,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const add = useCallback((b: Book, quantity = 1) => {
     setLines((ls) => addLine(ls, {
-      book_id: b.id, title: b.title_ar, slug: b.slug, cover_url: b.cover_url, author_name: b.author_name,
+      book_id: b.id, title: b.title_ar, title_en: b.title_en, slug: b.slug, cover_url: b.cover_url, author_name: b.author_name, author_name_en: b.author_name_en,
       price: b.final_price, max_quantity: b.max_quantity, shelf_color: b.shelf_color,
     }, quantity));
     setDrawerOpen(true);

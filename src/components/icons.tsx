@@ -28,15 +28,17 @@ const paths = {
   bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
   globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3z',
   arrow: 'M19 12H5M11 6l-6 6 6 6',
+  chevronDown: 'M6 9l6 6 6-6',
   instagram: 'M4 8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM17 7v.01',
   send: 'M21 3L10 14M21 3l-7 18-4-7-7-4z',
 };
+import { t } from '../i18n';
 
 export type IconName = keyof typeof paths;
 
 export function Icon({ name, size = 22, className }: { name: IconName; size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" className={`icon icon-${name} ${className ?? ''}`} aria-hidden="true">
       <path d={paths[name]} />
     </svg>
   );
@@ -52,5 +54,5 @@ export function WhatsAppIcon({ size = 28 }: { size?: number }) {
 
 /** The WAJD logo (public/logo-wajd.png), drawn in the current text colour. */
 export function LogoMark({ large }: { large?: boolean }) {
-  return <span className={`logo-mark ${large ? 'lg' : ''}`} role="img" aria-label="دار وجد للنشر والتوزيع" />;
+  return <span className={`logo-mark ${large ? 'lg' : ''}`} role="img" aria-label={t('دار وجد للنشر والتوزيع')} />;
 }
