@@ -5,6 +5,7 @@ import { api } from '../api/client';
 import type { Home } from '../api/types';
 import { isEn, loc, setLang, t } from '../i18n';
 import { useCategories } from '../lib/queries';
+import { bookHref, sampleHome } from '../lib/sampleHome';
 import { countries, country, setCountry, type CountryCode } from '../lib/region';
 import { Icon } from './icons';
 
@@ -120,7 +121,7 @@ export function CategoriesMenu({ active }: { active: boolean }) {
   const { open, setOpen, ref } = usePopover();
   const cats = useCategories();
   const home = useQuery({ queryKey: ['home'], queryFn: () => api<Home>('/home'), enabled: open, staleTime: 60_000 });
-  const f = home.data?.featured;
+  const f = home.data?.featured ?? (home.data ? sampleHome.featured : null);
   return (
     <div className={`dd mega ${active ? 'active' : ''}`} ref={ref} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
       <button type="button" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((o) => !o)}>{t('الأقسام')} <Icon name="chevronDown" size={14} /></button>
@@ -140,7 +141,7 @@ export function CategoriesMenu({ active }: { active: boolean }) {
             <Link to="/books" className="mega-all">{t('عرض كل الكتب')} <Icon name="arrow" size={16} /></Link>
           </div>
           {f && (
-            <Link to={`/books/${f.slug}`} className="mega-feature">
+            <Link to={bookHref(f)} className="mega-feature">
               <img src={f.cover_url || '/img/feature-cover.png'} alt="" />
               <small>{t('إصدار هذا الأسبوع')}</small>
               <b>{loc(f.title_ar, f.title_en)}</b>

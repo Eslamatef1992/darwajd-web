@@ -28,6 +28,8 @@ export interface Book {
   rating: number | null;
   review_count: number;
   created_at: string;
+  /** Design sample shown while the shop has no books yet; not orderable. */
+  sample?: boolean;
 }
 
 export interface BookDetail extends Book {

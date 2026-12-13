@@ -1,19 +1,27 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import type { Book, Category, Home as HomeData } from '../api/types';
 import { useCart } from '../cart/CartContext';
 import { Cover3D, QtyPill, shelfName } from '../components/books';
 import { Icon } from '../components/icons';
-import { Button, Empty, ErrorState, Spinner, useTitle } from '../components/ui';
+import { Button, ErrorState, Spinner, useTitle } from '../components/ui';
 import { kwd } from '../lib/format';
 import { useCategories } from '../lib/queries';
+import { bookHref, sampleCounts, sampleHome } from '../lib/sampleHome';
 import { isEn, loc, t } from '../i18n';
 
 const arabicDigits = isEn ? ['1', '2', '3', '4'] : ['١', '٢', '٣', '٤'];
 const shelfVerb: Record<string, string> = { novels: t('الروايات'), poetry: t('الشعر'), self_development: t('تطوير الذات'), english: 'English Books' };
 const ribbonItems = [t('نوصل إلى باب بيتك في جميع مناطق الكويت'), t('روايات · شعر ونصوص · تطوير ذات · كتب إنجليزي'), t('ننشر · نطبع · نوصل إلى بيتك')];
+
+/** Add to cart, or for a design sample (no books yet) open the full book list. */
+function useAddOrBrowse() {
+  const { add } = useCart();
+  const navigate = useNavigate();
+  return (b: Book, qty = 1) => (b.sample ? navigate('/books') : add(b, qty));
+}
 
 function SectionHead({ title, sub, to }: { title: string; sub?: string; to?: string }) {
   return (
@@ -29,7 +37,7 @@ function SectionHead({ title, sub, to }: { title: string; sub?: string; to?: str
 
 /** "Book of the week": big title, price, quantity and add to cart, with fanned covers under a spotlight. */
 function Hero({ book, others }: { book: Book & { description: string | null }; others: Book[] }) {
-  const { add } = useCart();
+  const add = useAddOrBrowse();
   const [qty, setQty] = useState(1);
   const [l, r] = others;
   const blurb = (book.description ?? '').split('\n')[0].slice(0, 220);
@@ -38,7 +46,7 @@ function Hero({ book, others }: { book: Book & { description: string | null }; o
       <div className="container hero-inner">
         <div>
           <span className="eyebrow"><span className="lines" aria-hidden="true" /> {t('إصدار هذا الأسبوع')}</span>
-          <h1 className={book.title_ar.length > 22 ? "long" : ""}><Link to={`/books/${book.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>{loc(book.title_ar, book.title_en)}</Link></h1>
+          <h1 className={book.title_ar.length > 22 ? "long" : ""}><Link to={bookHref(book)} style={{ color: 'inherit', textDecoration: 'none' }}>{loc(book.title_ar, book.title_en)}</Link></h1>
           {book.author_name && <div className="by">{t('بقلم')} {loc(book.author_name, book.author_name_en)}</div>}
           {blurb && <p className="blurb">{blurb}</p>}
           <div className="buy">
@@ -49,7 +57,7 @@ function Hero({ book, others }: { book: Book & { description: string | null }; o
                 <Button className="btn-cream" onClick={() => add(book, qty)}><Icon name="bag" size={18} /> {t('أضف إلى السلة')}</Button>
               </>
             ) : (
-              <Link to={`/books/${book.slug}`} className="btn btn-cream">{t('أعلمني عند التوفر')}</Link>
+              <Link to={bookHref(book)} className="btn btn-cream">{t('أعلمني عند التوفر')}</Link>
             )}
           </div>
         </div>
@@ -83,7 +91,8 @@ const spineArt: Record<string, { src: string; w: number; drop: number; countTop:
 };
 
 /** "Wajd shelves": one spine per category on a blue shelf; hovering shows "browse". */
-function Shelves({ cats }: { cats: Category[] }) {
+function Shelves({ cats, sample }: { cats: Category[]; sample: boolean }) {
+  const count = (c: Category) => (sample ? sampleCounts[c.shelf_color] ?? c.book_count : c.book_count);
   const heights = [420, 340, 390, 330];
   return (
     <section className="home-section paper">
@@ -98,7 +107,7 @@ function Shelves({ cats }: { cats: Category[] }) {
                 <Link key={c.id} to={`/shelves/${c.slug}`} className={`spine-img ${art.tilt ? 'tilt' : ''}`} style={{ width: art.w, marginBottom: -art.drop }} aria-label={loc(c.name_ar, c.name_en)}>
                   {tip}
                   <img src={art.src} alt="" width={art.w} />
-                  <small className="num" style={{ top: art.countTop }}>{c.book_count} {c.book_count === 1 ? t('كتاب') : t('كتاباً')}</small>
+                  <small className="num" style={{ top: art.countTop }}>{count(c)} {count(c) === 1 ? t('كتاب') : t('كتاباً')}</small>
                 </Link>
               );
             }
@@ -108,7 +117,7 @@ function Shelves({ cats }: { cats: Category[] }) {
                 <span className="bands" aria-hidden="true" />
                 <b>{loc(c.name_ar, c.name_en)}</b>
                 <span className="bands" aria-hidden="true" />
-                <small className="num">{c.book_count} {t('كتاب')}</small>
+                <small className="num">{count(c)} {t('كتاب')}</small>
               </Link>
             );
           })}
@@ -122,18 +131,18 @@ function Shelves({ cats }: { cats: Category[] }) {
 }
 
 function BestCard({ book, rank }: { book: Book; rank: number }) {
-  const { add } = useCart();
+  const add = useAddOrBrowse();
   const [qty, setQty] = useState(1);
   return (
     <article className="best-card">
       <div className="tx">
         {book.category_name && <span className="cat">{loc(book.category_name, book.category_name_en)}</span>}
-        <h3><Link to={`/books/${book.slug}`}>{loc(book.title_ar, book.title_en)}</Link></h3>
+        <h3><Link to={bookHref(book)}>{loc(book.title_ar, book.title_en)}</Link></h3>
         {book.author_name && <span className="au">{loc(book.author_name, book.author_name_en)}</span>}
         <span className="pr num">{kwd(book.final_price)}</span>
         <div className="row">
           {book.stock_status === 'out' ? (
-            <Link to={`/books/${book.slug}`} className="btn btn-outline btn-sm">{t('أعلمني عند التوفر')}</Link>
+            <Link to={bookHref(book)} className="btn btn-outline btn-sm">{t('أعلمني عند التوفر')}</Link>
           ) : (
             <>
               <QtyPill small value={qty} max={book.max_quantity || 1} onChange={setQty} />
@@ -142,31 +151,33 @@ function BestCard({ book, rank }: { book: Book; rank: number }) {
           )}
         </div>
       </div>
-      <Link to={`/books/${book.slug}`} className="cv" aria-label={loc(book.title_ar, book.title_en)}><Cover3D src={book.cover_url} title={loc(book.title_ar, book.title_en)} shelf={book.shelf_color} /></Link>
+      <Link to={bookHref(book)} className="cv" aria-label={loc(book.title_ar, book.title_en)}><Cover3D src={book.cover_url} title={loc(book.title_ar, book.title_en)} shelf={book.shelf_color} /></Link>
       <span className="rank" aria-hidden="true">{arabicDigits[rank]}</span>
     </article>
   );
 }
 
 function QuoteBand({ book }: { book: Book & { description: string | null } }) {
-  const line = (book.description ?? '').split('\n')[0].trim();
+  const lines = (book.description ?? '').split('\n').map((x) => x.trim()).filter(Boolean);
+  const two = lines.length > 1 && lines[0].length + lines[1].length < 60;
+  const line = two ? <>{lines[0]}<br />{lines[1]}</> : lines[0] ?? '';
   return (
     <section className="quote-band">
       <div className="container">
         <div>
           <span className="eyebrow">{t('سطر من إصداراتنا')}</span>
-          <blockquote>{isEn ? `“${line}”` : `«${line}»`}</blockquote>
+          <blockquote>{isEn ? '“' : '«'}{line}{isEn ? '”' : '»'}</blockquote>
           <div className="src">{t('— من')} {book.shelf_color === 'poetry' ? t('ديوان') : t('كتاب')} {isEn ? '“' : '«'}{loc(book.title_ar, book.title_en)}{isEn ? '”' : '»'}{book.author_name ? t('، {0}', loc(book.author_name, book.author_name_en)) : ''}</div>
-          <Link to={`/books/${book.slug}`} className="btn btn-cream">{t('تصفّح')} {book.shelf_color === 'poetry' ? t('الديوان') : t('الكتاب')}</Link>
+          <Link to={bookHref(book)} className="btn btn-cream">{t('تصفّح')} {book.shelf_color === 'poetry' ? t('الديوان') : t('الكتاب')}</Link>
         </div>
-        <Link to={`/books/${book.slug}`} className="cv" aria-label={loc(book.title_ar, book.title_en)}><Cover3D src={book.cover_url} title={loc(book.title_ar, book.title_en)} author={loc(book.author_name, book.author_name_en)} shelf={book.shelf_color} /></Link>
+        <Link to={bookHref(book)} className="cv" aria-label={loc(book.title_ar, book.title_en)}><Cover3D src={book.cover_url} title={loc(book.title_ar, book.title_en)} author={loc(book.author_name, book.author_name_en)} shelf={book.shelf_color} /></Link>
       </div>
     </section>
   );
 }
 
 function OffersShelf({ books }: { books: Book[] }) {
-  const { add } = useCart();
+  const add = useAddOrBrowse();
   return (
     <section className="home-section paper">
       <div className="container">
@@ -177,7 +188,7 @@ function OffersShelf({ books }: { books: Book[] }) {
             const pct = Math.round((1 - Number(b.final_price) / Number(b.price)) * 100);
             return (
               <div key={b.id}>
-                <div className="stand"><Link to={`/books/${b.slug}`} aria-label={loc(b.title_ar, b.title_en)}><Cover3D src={b.cover_url} title={loc(b.title_ar, b.title_en)} shelf={b.shelf_color} /></Link></div>
+                <div className="stand"><Link to={bookHref(b)} aria-label={loc(b.title_ar, b.title_en)}><Cover3D src={b.cover_url} title={loc(b.title_ar, b.title_en)} shelf={b.shelf_color} /></Link></div>
                 <div className="board" aria-hidden="true" />
                 <div className="price-tag">
                   <div className="pct">-{pct}%</div>
@@ -203,14 +214,16 @@ export function Home() {
 
   if (home.isLoading) return <div style={{ background: 'var(--navy)', minHeight: 600 }}><Spinner /></div>;
   if (home.error) return <div className="container page"><ErrorState error={home.error} retry={() => home.refetch()} /></div>;
-  if (!h || !h.featured) return <div className="container page"><Empty title={t('الرفوف قيد التجهيز')}>{t('نضيف الكتب قريباً، عد لزيارتنا.')}</Empty></div>;
+  // While no book is published yet, show the design's sample content so the home page keeps its full layout.
+  const sample = !h?.featured;
+  const d = sample ? sampleHome : h!;
 
-  const others = [...h.bestsellers, ...h.new_arrivals].filter((b, i, all) => b.id !== h.featured!.id && all.findIndex((x) => x.id === b.id) === i);
-  const best = (h.bestsellers.length ? h.bestsellers : h.new_arrivals).slice(0, 4);
+  const others = sample ? sampleHome.new_arrivals : [...d.bestsellers, ...d.new_arrivals].filter((b, i, all) => b.id !== d.featured!.id && all.findIndex((x) => x.id === b.id) === i);
+  const best = (d.bestsellers.length ? d.bestsellers : d.new_arrivals).slice(0, 4);
   return (
     <>
-      <Hero book={h.featured} others={others.slice(0, 2)} />
-      {cats.data && cats.data.length > 0 && <Shelves cats={cats.data} />}
+      <Hero book={d.featured!} others={others.slice(0, 2)} />
+      {cats.data && cats.data.length > 0 && <Shelves cats={cats.data} sample={sample} />}
       {best.length > 0 && (
         <section className="home-section white">
           <div className="container">
@@ -219,8 +232,8 @@ export function Home() {
           </div>
         </section>
       )}
-      {h.spotlight && <QuoteBand book={h.spotlight} />}
-      {h.offers.length > 0 && <OffersShelf books={h.offers} />}
+      {d.spotlight && <QuoteBand book={d.spotlight} />}
+      {d.offers.length > 0 && <OffersShelf books={d.offers} />}
     </>
   );
 }
