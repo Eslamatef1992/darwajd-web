@@ -956,3 +956,5 @@ main { min-height: 60vh; }
   .br-grid { grid-template-columns: 1fr; }
   .rating-card { position: static; order: -1; }
 }
+.footer-bottom .powered a { color: var(--cream-400); font-weight: 600; }
+.footer-bottom .powered a:hover { text-decoration: underline; }

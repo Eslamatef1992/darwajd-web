@@ -284,6 +284,7 @@ function Footer() {
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} {t('دار وجد للنشر والتوزيع. جميع الحقوق محفوظة.')}</span>
+          <span className="powered" dir="ltr">Powered by <a href="https://teknulugy.com" target="_blank" rel="noopener">teknulugy</a></span>
           <span><Link to="/pages/terms">{t('الشروط والأحكام')}</Link> · <Link to="/pages/privacy">{t('سياسة الخصوصية')}</Link></span>
         </div>
       </div>
