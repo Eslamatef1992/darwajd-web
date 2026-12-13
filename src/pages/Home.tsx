@@ -1,24 +1,176 @@
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
-import type { Home as HomeData } from '../api/types';
-import { BookCover, BookGridSkeleton, BookShelf } from '../components/books';
+import type { Book, Category, Home as HomeData } from '../api/types';
+import { useCart } from '../cart/CartContext';
+import { Cover3D, QtyPill, shelfName } from '../components/books';
 import { Icon } from '../components/icons';
-import { Empty, ErrorState, useTitle } from '../components/ui';
+import { Button, Empty, ErrorState, Spinner, useTitle } from '../components/ui';
 import { kwd } from '../lib/format';
-import { useCategories, useSettings } from '../lib/queries';
+import { useCategories } from '../lib/queries';
 
-function Section({ title, sub, to, children }: { title: string; sub?: string; to?: string; children: React.ReactNode }) {
+const arabicDigits = ['١', '٢', '٣', '٤'];
+const shelfVerb: Record<string, string> = { novels: 'الروايات', poetry: 'الشعر', self_development: 'تطوير الذات', english: 'English Books' };
+const ribbonItems = ['نوصل إلى باب بيتك في جميع مناطق الكويت', 'روايات · شعر ونصوص · تطوير ذات · كتب إنجليزي', 'ننشر · نطبع · نوصل إلى بيتك'];
+
+function SectionHead({ title, sub, to }: { title: string; sub?: string; to?: string }) {
   return (
-    <section className="section">
-      <div className="section-head">
-        <div>
-          <h2>{title}</h2>
-          {sub && <p>{sub}</p>}
-        </div>
-        {to && <Link to={to} className="btn btn-ghost">عرض الكل ‹</Link>}
+    <div className="sec-head">
+      <div>
+        <h2>{title}</h2>
+        {sub && <p>{sub}</p>}
       </div>
-      {children}
+      {to && <Link to={to} className="all">عرض الكل <Icon name="arrow" size={16} /></Link>}
+    </div>
+  );
+}
+
+/** "Book of the week": big title, price, quantity and add to cart, with fanned covers under a spotlight. */
+function Hero({ book, others }: { book: Book & { description: string | null }; others: Book[] }) {
+  const { add } = useCart();
+  const [qty, setQty] = useState(1);
+  const [l, r] = others;
+  const blurb = (book.description ?? '').split('\n')[0].slice(0, 220);
+  return (
+    <section className="hero">
+      <div className="container hero-inner">
+        <div>
+          <span className="eyebrow"><span className="lines" aria-hidden="true" /> إصدار هذا الأسبوع</span>
+          <h1 className={book.title_ar.length > 14 ? "long" : ""}><Link to={`/books/${book.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>{book.title_ar}</Link></h1>
+          {book.author_name && <div className="by">بقلم {book.author_name}</div>}
+          {blurb && <p className="blurb">{blurb}</p>}
+          <div className="buy">
+            <span className="amount num">{kwd(book.final_price)}</span>
+            {book.stock_status !== 'out' ? (
+              <>
+                <QtyPill value={qty} max={book.max_quantity || 1} onChange={setQty} />
+                <Button className="btn-cream" onClick={() => add(book, qty)}><Icon name="bag" size={18} /> أضف إلى السلة</Button>
+              </>
+            ) : (
+              <Link to={`/books/${book.slug}`} className="btn btn-cream">أعلمني عند التوفر</Link>
+            )}
+          </div>
+        </div>
+        <div className="fan" aria-hidden="true">
+          {l && <Cover3D className="back-l" src={l.cover_url} title={l.title_ar} shelf={l.shelf_color} />}
+          {r && <Cover3D className="back-r" src={r.cover_url} title={r.title_ar} shelf={r.shelf_color} />}
+          <Cover3D className="main" src={book.cover_url} title={book.title_ar} author={book.author_name} shelf={book.shelf_color} />
+        </div>
+        {(book.pages || book.format) && (
+          <div className="meta">
+            {book.pages && <b className="num">{book.pages} صفحة</b>}
+            من إصدارات وجد{book.format ? ` · ${book.format}` : ''}
+          </div>
+        )}
+      </div>
+      <div className="ribbon" aria-hidden="true">
+        <div className="track">
+          {[...ribbonItems, ...ribbonItems, ...ribbonItems, ...ribbonItems].map((t, i) => <span key={i}>{t}</span>)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** "Wajd shelves": one spine per category on a blue shelf; hovering shows "browse". */
+function Shelves({ cats, leaning }: { cats: Category[]; leaning: Book[] }) {
+  const heights = [420, 340, 390, 330];
+  return (
+    <section className="home-section paper">
+      <div className="container">
+        <SectionHead title="رفوف وجد" sub="كل قسم كتاب على الرف، مرّر عليه ليظهر لك" />
+        <div className="spines">
+          {cats.map((c, i) => (
+            <Link key={c.id} to={`/shelves/${c.slug}`} className="spine" style={{ ['--shelf' as string]: `var(--shelf-${c.shelf_color})`, height: heights[i % 4] }}>
+              <span className="tip">تصفّح {shelfVerb[c.shelf_color] ?? c.name_ar} ←</span>
+              <span className="bands" aria-hidden="true" />
+              <b className={c.shelf_color === 'english' ? 'latin' : ''}>{c.shelf_color === 'english' ? 'English Books' : c.name_ar}</b>
+              <span className="bands" aria-hidden="true" />
+              <small className="num">{c.book_count} كتاب</small>
+            </Link>
+          ))}
+          {leaning.slice(0, 2).map((b, i) => (
+            <Link key={b.id} to={`/books/${b.slug}`} className={`lean ${i === 0 ? 'tilt' : ''}`} aria-label={b.title_ar}>
+              <Cover3D src={b.cover_url} title={b.title_ar} author={b.author_name} shelf={b.shelf_color} />
+            </Link>
+          ))}
+        </div>
+        <div className="board" aria-hidden="true" />
+      </div>
+    </section>
+  );
+}
+
+function BestCard({ book, rank }: { book: Book; rank: number }) {
+  const { add } = useCart();
+  const [qty, setQty] = useState(1);
+  return (
+    <article className="best-card">
+      <div className="tx">
+        {book.category_name && <span className="cat">{book.category_name}</span>}
+        <h3><Link to={`/books/${book.slug}`}>{book.title_ar}</Link></h3>
+        {book.author_name && <span className="au">{book.author_name}</span>}
+        <span className="pr num">{kwd(book.final_price)}</span>
+        <div className="row">
+          {book.stock_status === 'out' ? (
+            <Link to={`/books/${book.slug}`} className="btn btn-outline btn-sm">أعلمني عند التوفر</Link>
+          ) : (
+            <>
+              <Button size="sm" onClick={() => add(book, qty)}>أضف إلى السلة</Button>
+              <QtyPill small value={qty} max={book.max_quantity || 1} onChange={setQty} />
+            </>
+          )}
+        </div>
+      </div>
+      <Link to={`/books/${book.slug}`} className="cv" aria-label={book.title_ar}><Cover3D src={book.cover_url} title={book.title_ar} shelf={book.shelf_color} /></Link>
+      <span className="rank" aria-hidden="true">{arabicDigits[rank]}</span>
+    </article>
+  );
+}
+
+function QuoteBand({ book }: { book: Book & { description: string | null } }) {
+  const line = (book.description ?? '').split('\n')[0].trim();
+  return (
+    <section className="quote-band">
+      <div className="container">
+        <div>
+          <span className="eyebrow">سطر من إصداراتنا</span>
+          <blockquote>«{line}»</blockquote>
+          <div className="src">— من {book.category_name === 'شعر' || book.shelf_color === 'poetry' ? 'ديوان' : 'كتاب'} «{book.title_ar}»{book.author_name ? `، ${book.author_name}` : ''}</div>
+          <Link to={`/books/${book.slug}`} className="btn btn-cream">تصفّح {book.shelf_color === 'poetry' ? 'الديوان' : 'الكتاب'}</Link>
+        </div>
+        <Link to={`/books/${book.slug}`} className="cv" aria-label={book.title_ar}><Cover3D src={book.cover_url} title={book.title_ar} author={book.author_name} shelf={book.shelf_color} /></Link>
+      </div>
+    </section>
+  );
+}
+
+function OffersShelf({ books }: { books: Book[] }) {
+  const { add } = useCart();
+  return (
+    <section className="home-section paper">
+      <div className="container">
+        <SectionHead title="عروض الرف" sub="خصومات على كتب اخترناها لك — انظر البطاقة تحت كل كتاب" to="/offers" />
+        <div className="tag-shelf">
+          {books.slice(0, 5).map((b) => {
+            const pct = Math.round((1 - Number(b.final_price) / Number(b.price)) * 100);
+            return (
+              <div key={b.id}>
+                <div className="stand"><Link to={`/books/${b.slug}`} aria-label={b.title_ar}><Cover3D src={b.cover_url} title={b.title_ar} shelf={b.shelf_color} /></Link></div>
+                <div className="board" aria-hidden="true" />
+                <div className="price-tag">
+                  <div className="pct">-{pct}%</div>
+                  <div className="was num">{kwd(b.price)}</div>
+                  <div className="now num">{kwd(b.final_price)}</div>
+                  <div className="t">{b.title_ar}</div>
+                  {b.stock_status !== 'out' && <button type="button" onClick={() => add(b)}><Icon name="bag" size={14} /> أضف إلى السلة</button>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </section>
   );
 }
@@ -27,63 +179,30 @@ export function Home() {
   useTitle(null);
   const home = useQuery({ queryKey: ['home'], queryFn: () => api<HomeData>('/home') });
   const cats = useCategories();
-  const settings = useSettings();
   const h = home.data;
-  const heroBooks = (h?.bestsellers.length ? h.bestsellers : h?.new_arrivals ?? []).slice(0, 3);
 
+  if (home.isLoading) return <div style={{ background: 'var(--navy)', minHeight: 600 }}><Spinner /></div>;
+  if (home.error) return <div className="container page"><ErrorState error={home.error} retry={() => home.refetch()} /></div>;
+  if (!h || !h.featured) return <div className="container page"><Empty title="الرفوف قيد التجهيز">نضيف الكتب قريباً، عد لزيارتنا.</Empty></div>;
+
+  const others = [...h.bestsellers, ...h.new_arrivals].filter((b, i, all) => b.id !== h.featured!.id && all.findIndex((x) => x.id === b.id) === i);
+  const best = (h.bestsellers.length ? h.bestsellers : h.new_arrivals).slice(0, 4);
   return (
     <>
-      <section className="hero">
-        <div className="container hero-inner">
-          <div>
-            <h1>لكل قارئ كتاب ينتظره</h1>
-            <p>روايات وشعر وتطوير ذات وكتب إنجليزية مطبوعة، نختارها بعناية ونوصلها إلى جميع مناطق الكويت.</p>
-            <div className="row wrap" style={{ justifyContent: 'inherit' }}>
-              <Link to="/bestsellers" className="btn btn-accent btn-lg">تصفح الأكثر مبيعاً</Link>
-              <Link to="/new" className="btn btn-lg" style={{ color: '#fff', borderColor: 'rgba(255,255,255,.4)' }}>وصل حديثاً</Link>
-            </div>
-          </div>
-          <div className="hero-books" aria-hidden="true">
-            {heroBooks.map((b) => <BookCover key={b.id} src={b.cover_url} title={b.title_ar} shelf={b.shelf_color} />)}
-          </div>
-        </div>
-      </section>
-
-      <div className="container">
-        <section className="section">
-          <div className="aisles">
-            {(cats.data ?? []).map((c) => (
-              <Link key={c.id} to={`/shelves/${c.slug}`} className="aisle" style={{ ['--shelf' as string]: `var(--shelf-${c.shelf_color})` }}>
-                <b>{c.name_ar}</b>
-                <span>{c.book_count} كتاب ‹</span>
-              </Link>
-            ))}
+      <Hero book={h.featured} others={others.slice(0, 2)} />
+      {cats.data && cats.data.length > 0 && <Shelves cats={cats.data} leaning={others.slice(2, 4)} />}
+      {best.length > 0 && (
+        <section className="home-section white">
+          <div className="container">
+            <SectionHead title="الأكثر مبيعاً" sub="ترتيب هذا الأسبوع في الكويت" to="/bestsellers" />
+            <div className="best-grid">{best.map((b, i) => <BestCard key={b.id} book={b} rank={i} />)}</div>
           </div>
         </section>
-
-        <section className="section perks">
-          <div className="perk"><span className="ico"><Icon name="truck" /></span><div><b>توصيل لكل مناطق الكويت</b><div className="small muted">{settings.data && Number(settings.data.free_shipping_threshold) > 0 ? <>مجاناً فوق <span className="num">{kwd(settings.data.free_shipping_threshold)}</span></> : 'خلال ١-٢ يوم عمل'}</div></div></div>
-          <div className="perk"><span className="ico"><Icon name="lock" /></span><div><b>دفع آمن</b><div className="small muted">كي نت، بطاقات، Apple Pay و Google Pay</div></div></div>
-          <div className="perk"><span className="ico"><Icon name="book" /></span><div><b>كتب مطبوعة أصلية</b><div className="small muted">مختارة من دور نشر موثوقة</div></div></div>
-        </section>
-
-        {home.isLoading && <section className="section"><BookGridSkeleton n={6} /></section>}
-        {home.error && <ErrorState error={home.error} retry={() => home.refetch()} />}
-        {h && h.new_arrivals.length === 0 && <Empty title="الرفوف قيد التجهيز">نضيف الكتب قريباً، عد لزيارتنا.</Empty>}
-
-        {h && h.bestsellers.length > 0 && <Section title="الأكثر مبيعاً" sub="ما يقرؤه الناس في الكويت هذه الأيام" to="/bestsellers"><BookShelf books={h.bestsellers} /></Section>}
-        {h && h.new_arrivals.length > 0 && <Section title="وصل حديثاً" to="/new"><BookShelf books={h.new_arrivals} /></Section>}
-        {h && h.offers.length > 0 && <Section title="عروض" sub="أسعار خاصة لفترة محدودة" to="/offers"><BookShelf books={h.offers} /></Section>}
-
-        <section className="section quote-block">
-          <blockquote>«الكتاب هو الصديق الذي لا يخون»</blockquote>
-          <p className="muted">اقرأ أكثر مع دار وجد</p>
-        </section>
-
-        {h?.shelves.map((s) => (
-          <Section key={s.id} title={s.name_ar} to={`/shelves/${s.slug}`}><BookShelf books={s.books} /></Section>
-        ))}
-      </div>
+      )}
+      {h.spotlight && <QuoteBand book={h.spotlight} />}
+      {h.offers.length > 0 && <OffersShelf books={h.offers} />}
     </>
   );
 }
+
+export { shelfName };

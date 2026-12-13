@@ -1,8 +1,12 @@
-import { Link } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link, useNavigate } from 'react-router-dom';
+import { api } from '../api/client';
+import { useAuth } from '../auth/AuthContext';
+import { Icon } from './icons';
 import type { Book, StockStatus } from '../api/types';
 import { useCart } from '../cart/CartContext';
 import { kwd } from '../lib/format';
-import { Badge, Button } from './ui';
+import { Button, useToast } from './ui';
 
 export function BookCover({ src, title, shelf, className = '' }: { src?: string | null; title: string; shelf?: string | null; className?: string }) {
   return (
@@ -49,54 +53,107 @@ export function QtyStepper({ value, max, onChange, min = 1 }: { value: number; m
   );
 }
 
-export function BookCard({ book }: { book: Book }) {
+export const shelfName: Record<string, string> = { novels: 'روايات', poetry: 'شعر ونصوص', self_development: 'تطوير ذات', english: 'English Books' };
+const shelfVar = (c?: string | null) => ({ ['--shelf' as string]: `var(--shelf-${c ?? 'novels'})` });
+
+/** Cover with a page edge and a cast shadow, as books stand on the shelves in the design. */
+export function Cover3D({ src, title, shelf, author, className = '' }: { src?: string | null; title: string; shelf?: string | null; author?: string | null; className?: string }) {
+  return (
+    <div className={`cover-3d ${className}`} style={shelfVar(shelf)}>
+      {src ? <img src={src} alt={`غلاف ${title}`} loading="lazy" /> : <div className="placeholder" aria-hidden="true">{title}{author && <small>{author}</small>}</div>}
+    </div>
+  );
+}
+
+export function SalePrice({ book }: { book: Book }) {
+  const pct = book.on_sale ? Math.round((1 - Number(book.final_price) / Number(book.price)) * 100) : 0;
+  return (
+    <div className={`sale-price ${book.on_sale ? 'on' : ''}`}>
+      <span className="now num">{kwd(book.final_price)}</span>
+      {book.on_sale && <><span className="was num">{kwd(book.price)}</span><span className="off num">-{pct}%</span></>}
+    </div>
+  );
+}
+
+export function HeartButton({ bookId, active }: { bookId: number; active?: boolean }) {
+  const { customer } = useAuth();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const favs = useQuery({ queryKey: ['account', 'favourites'], queryFn: () => api<Book[]>('/account/favourites'), enabled: !!customer, staleTime: 60_000 });
+  const on = active ?? favs.data?.some((b) => b.id === bookId) ?? false;
+  const m = useMutation({
+    mutationFn: () => api(`/account/favourites/${bookId}`, { method: on ? 'DELETE' : 'PUT' }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['account', 'favourites'] });
+      qc.invalidateQueries({ queryKey: ['book'] });
+      toast(on ? 'أزيل من المفضلة' : 'أضيف إلى المفضلة');
+    },
+  });
+  return (
+    <button type="button" className={`heart-btn ${on ? 'on' : ''}`} aria-pressed={on} aria-label={on ? 'إزالة من المفضلة' : 'أضف إلى المفضلة'}
+      onClick={() => (customer ? m.mutate() : navigate(`/login?next=${encodeURIComponent(location.pathname)}`))}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8"><path d="M12 20s-7-4.4-9.2-8.6C1.4 8.6 3 5 6.5 5c2 0 3.4 1.2 5.5 3.3C14.1 6.2 15.5 5 17.5 5 21 5 22.6 8.6 21.2 11.4 19 15.6 12 20 12 20z" /></svg>
+    </button>
+  );
+}
+
+export function QtyPill({ value, max, onChange, small }: { value: number; max: number; onChange: (n: number) => void; small?: boolean }) {
+  return (
+    <div className={`qty-pill ${small ? 'sm' : ''}`} role="group" aria-label="الكمية">
+      <button type="button" className="plus" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label="زيادة">+</button>
+      <span className="num" aria-live="polite">{value}</span>
+      <button type="button" onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label="إنقاص">−</button>
+    </div>
+  );
+}
+
+/** A book standing on the blue shelf, with its details under the board. */
+export function BookCard({ book, badge }: { book: Book; badge?: string }) {
   const { add } = useCart();
   return (
-    <article className="book-card">
-      <div className="tags">
-        {book.on_sale && <Badge tone="red">خصم</Badge>}
-        {book.stock_status === 'out' && <Badge tone="gray">نفدت</Badge>}
+    <article className="shelf-card" style={shelfVar(book.shelf_color)}>
+      <div className="stand">
+        <Link to={`/books/${book.slug}`} aria-label={book.title_ar}><Cover3D src={book.cover_url} title={book.title_ar} author={book.author_name} shelf={book.shelf_color} /></Link>
       </div>
-      <Link to={`/books/${book.slug}`} className="cover-link" aria-label={book.title_ar}>
-        <BookCover src={book.cover_url} title={book.title_ar} shelf={book.shelf_color} />
-      </Link>
-      <Link to={`/books/${book.slug}`} className="title">{book.title_ar}</Link>
-      {book.author_name && (book.author_slug ? <Link to={`/authors/${book.author_slug}`} className="author">{book.author_name}</Link> : <span className="author">{book.author_name}</span>)}
-      {book.review_count > 0 && <Stars value={book.rating} count={book.review_count} />}
-      <Price price={book.price} finalPrice={book.final_price} onSale={book.on_sale} />
-      <div className="add">
-        {book.stock_status === 'out'
-          ? <Link to={`/books/${book.slug}`} className="btn btn-outline btn-sm btn-block">أعلمني عند توفره</Link>
-          : <Button size="sm" block onClick={() => add(book)}>أضف إلى السلة</Button>}
+      <div className="board" aria-hidden="true" />
+      <div className="info">
+        {badge && <span className="small" style={{ color: 'var(--blue-600)', fontWeight: 500 }}>{badge}</span>}
+        {book.stock_status === 'out' && <span className="soldout">نفدت الكمية</span>}
+        {book.category_name && <span className="cat">{book.category_name}</span>}
+        <Link to={`/books/${book.slug}`} className="title">{book.title_ar}</Link>
+        {book.author_name && (book.author_slug ? <Link to={`/authors/${book.author_slug}`} className="author">{book.author_name}</Link> : <span className="author">{book.author_name}</span>)}
+        <SalePrice book={book} />
+        <div className="actions">
+          {book.stock_status === 'out'
+            ? <Link to={`/books/${book.slug}`} className="btn btn-outline btn-sm"><Icon name="bell" size={16} /> أعلمني عند التوفر</Link>
+            : <Button size="sm" onClick={() => add(book)}><Icon name="bag" size={16} /> أضف إلى السلة</Button>}
+          <HeartButton bookId={book.id} />
+        </div>
       </div>
     </article>
   );
 }
 
-export function BookGrid({ books }: { books: Book[] }) {
-  return <div className="book-grid">{books.map((b) => <BookCard key={b.id} book={b} />)}</div>;
+export function BookGrid({ books, badge }: { books: Book[]; badge?: (b: Book) => string | undefined }) {
+  return <div className="shelf-grid">{books.map((b) => <BookCard key={b.id} book={b} badge={badge?.(b)} />)}</div>;
 }
 
-export function BookGridSkeleton({ n = 10 }: { n?: number }) {
+export function BookGridSkeleton({ n = 8 }: { n?: number }) {
   return (
-    <div className="book-grid" aria-hidden="true">
+    <div className="shelf-grid" aria-hidden="true">
       {Array.from({ length: n }, (_, i) => (
-        <div key={i} className="book-card">
-          <div className="skeleton" style={{ aspectRatio: '2/3' }} />
-          <div className="skeleton" style={{ height: 20, width: '80%' }} />
-          <div className="skeleton" style={{ height: 14, width: '50%' }} />
+        <div key={i} className="shelf-card">
+          <div className="stand"><div className="skeleton" style={{ width: '100%', maxWidth: 172, aspectRatio: '2/3' }} /></div>
+          <div className="board" />
+          <div className="info"><div className="skeleton" style={{ height: 18, width: '70%' }} /><div className="skeleton" style={{ height: 14, width: '40%', marginTop: 6 }} /></div>
         </div>
       ))}
     </div>
   );
 }
 
-/** Horizontal shelf of books with a wooden board underneath. */
+/** One scrolling row of books on a shelf (related books, author rows). */
 export function BookShelf({ books }: { books: Book[] }) {
-  return (
-    <>
-      <div className="scroller">{books.map((b) => <BookCard key={b.id} book={b} />)}</div>
-      <div className="shelf-board" aria-hidden="true" />
-    </>
-  );
+  return <div className="scroller">{books.map((b) => <BookCard key={b.id} book={b} />)}</div>;
 }

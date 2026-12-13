@@ -24,6 +24,12 @@ const paths = {
   edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
   print: 'M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z',
   plus: 'M12 5v14M5 12h14',
+  bag: 'M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
+  globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3z',
+  arrow: 'M19 12H5M11 6l-6 6 6 6',
+  instagram: 'M4 8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM17 7v.01',
+  send: 'M21 3L10 14M21 3l-7 18-4-7-7-4z',
 };
 
 export type IconName = keyof typeof paths;
@@ -44,11 +50,7 @@ export function WhatsAppIcon({ size = 28 }: { size?: number }) {
   );
 }
 
-export function LogoMark() {
-  return (
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <rect width="64" height="64" rx="14" fill="currentColor" />
-      <path d="M18 20h12a6 6 0 0 1 6 6v20a5 5 0 0 0-5-5H18zM46 20H40a6 6 0 0 0-6 6v20a5 5 0 0 1 5-5h7z" fill="#FFE7AB" />
-    </svg>
-  );
+/** The WAJD logo (public/logo-wajd.png), drawn in the current text colour. */
+export function LogoMark({ large }: { large?: boolean }) {
+  return <span className={`logo-mark ${large ? 'lg' : ''}`} role="img" aria-label="دار وجد للنشر والتوزيع" />;
 }

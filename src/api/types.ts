@@ -77,6 +77,8 @@ export interface StoreSettings {
 }
 
 export interface Home {
+  featured: (Book & { description: string | null }) | null;
+  spotlight: (Book & { description: string | null }) | null;
   new_arrivals: Book[];
   bestsellers: Book[];
   offers: Book[];

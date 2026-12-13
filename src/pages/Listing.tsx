@@ -1,11 +1,14 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import type { CSSProperties } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api, type Page } from '../api/client';
-import type { AuthorSummary, Book } from '../api/types';
+import type { AuthorSummary, Book, Category } from '../api/types';
 import { BookGrid, BookGridSkeleton } from '../components/books';
-import { Empty, ErrorState, NotFoundBlock, Pagination, Select, useTitle } from '../components/ui';
+import { Empty, ErrorState, NotFoundBlock, Spinner, useTitle } from '../components/ui';
 import { booksCount } from '../lib/format';
 import { useCategories } from '../lib/queries';
+
+const PAGE_SIZE = 12;
 
 const sortOptions = [
   { id: 'newest', label: 'الأحدث' },
@@ -18,24 +21,60 @@ const sortOptions = [
 
 type Kind = 'shelf' | 'bestsellers' | 'new' | 'offers' | 'search';
 
-const fixed: Record<Exclude<Kind, 'shelf' | 'search'>, { title: string; sub: string; sort: string; offers?: boolean }> = {
-  bestsellers: { title: 'الأكثر مبيعاً', sub: 'الكتب التي يطلبها القراء أكثر من غيرها', sort: 'bestsellers' },
-  new: { title: 'وصل حديثاً', sub: 'أحدث ما أضفناه إلى الرفوف', sort: 'newest' },
-  offers: { title: 'العروض', sub: 'كتب بأسعار مخفضة لفترة محدودة', sort: 'newest', offers: true },
+const fixed: Record<Exclude<Kind, 'shelf' | 'search'>, { title: string; sub: string; eyebrow: string; sort: string; offers?: boolean }> = {
+  bestsellers: { title: 'الأكثر مبيعاً', eyebrow: 'اختيارات القراء', sub: 'الكتب التي يطلبها القراء في الكويت أكثر من غيرها هذا الشهر.', sort: 'bestsellers' },
+  new: { title: 'وصل حديثاً', eyebrow: 'آخر إصدارات وجد', sub: 'أحدث ما وصل إلى رفوفنا من روايات وشعر وكتب، أول بأول.', sort: 'newest' },
+  offers: { title: 'العروض', eyebrow: 'لفترة محدودة', sub: 'كتب مختارة بأسعار مخفّضة، اطلبها قبل أن تنفد.', sort: 'newest', offers: true },
 };
+
+/** Banner copy and colour per shelf, as in the design. */
+const shelfCopy: Record<string, { sub: string; bg: string; unit: string }> = {
+  novels: { sub: 'حكايات من الكويت والخليج، عن البحر والبيوت القديمة والناس الذين لا ننساهم.', bg: '#1b2c4d', unit: 'رواية' },
+  poetry: { sub: 'قصائد ونصوص قصيرة تُقرأ في جلسة واحدة، عن الحب والبحر والحنين.', bg: '#4a2a45', unit: 'ديوان' },
+  self_development: { sub: 'كتب عملية تساعدك على ترتيب يومك وأفكارك، بلغة قريبة منك.', bg: '#8a4a1f', unit: 'كتاب' },
+  english: { sub: 'روايات وكتب بالإنجليزية لكتّاب كويتيين وعرب.', bg: '#3c4126', unit: 'كتاب' },
+};
+
+function Banner({ eyebrow, title, sub, bg, light, latin, art, chip }: { eyebrow: string; title: string; sub?: string; bg: string; light?: boolean; latin?: boolean; art?: string | null; chip?: string }) {
+  return (
+    <div className={`page-banner ${light ? 'light' : ''}`} style={{ ['--banner' as string]: bg } as CSSProperties}>
+      {art ? <div className="art" style={{ backgroundImage: `url(${art})` }} /> : (
+        <div className="art deco" aria-hidden="true">{[180, 230, 150, 260, 200, 170].map((h, i) => <i key={i} style={{ height: h }} />)}</div>
+      )}
+      <div className="text">
+        <span className="eyebrow">{eyebrow}</span>
+        <h1 className={latin ? 'latin' : ''}>{title}</h1>
+        {sub && <p>{sub}</p>}
+        {chip && <span className="banner-chip">{chip}</span>}
+      </div>
+    </div>
+  );
+}
+
+function SelectPill({ label, value, options, onChange }: { label: string; value: string; options: { id: string; label: string }[]; onChange: (v: string) => void }) {
+  const current = options.find((o) => o.id === value);
+  return (
+    <label className="select-pill">
+      <span className="muted">{label}:</span> <b style={{ fontWeight: 500 }}>{current?.label ?? 'الكل'}</b>
+      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
+        {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+      </select>
+    </label>
+  );
+}
 
 /** Shelf (category), bestsellers, new arrivals, offers and search results share this page. */
 export function Listing({ kind }: { kind: Kind }) {
   const { slug } = useParams();
   const [params, setParams] = useSearchParams();
   const cats = useCategories();
-  const category = kind === 'shelf' ? cats.data?.find((c) => c.slug === slug) : undefined;
   const preset = kind !== 'shelf' && kind !== 'search' ? fixed[kind] : undefined;
+  const chipCategory = params.get('category') ?? '';
+  const category: Category | undefined = kind === 'shelf' ? cats.data?.find((c) => c.slug === slug) : undefined;
+  const catSlug = kind === 'shelf' ? slug : chipCategory || undefined;
   const q = params.get('q') ?? '';
-  const page = Number(params.get('page') ?? 1);
   const sort = params.get('sort') ?? preset?.sort ?? 'newest';
   const author = params.get('authors') ?? '';
-  const inStock = params.get('in_stock') === '1';
 
   const title = kind === 'shelf' ? category?.name_ar : kind === 'search' ? `نتائج البحث عن «${q}»` : preset!.title;
   useTitle(title);
@@ -45,11 +84,13 @@ export function Listing({ kind }: { kind: Kind }) {
     queryFn: () => api<(AuthorSummary & { book_count: number })[]>(`/categories/${slug}/authors`),
     enabled: kind === 'shelf' && !!slug,
   });
-  const books = useQuery({
-    queryKey: ['books', kind, slug, q, page, sort, author, inStock],
-    queryFn: () => api<Page<Book>>('/books', {
-      query: { category: kind === 'shelf' ? slug : undefined, search: kind === 'search' ? q : undefined, offers: preset?.offers, sort, page, pageSize: 24, authors: author || undefined, in_stock: inStock || undefined },
+  const books = useInfiniteQuery({
+    queryKey: ['books', kind, catSlug, q, sort, author],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) => api<Page<Book>>('/books', {
+      query: { category: catSlug, search: kind === 'search' ? q : undefined, offers: preset?.offers, sort, page: pageParam, pageSize: PAGE_SIZE, authors: author || undefined },
     }),
+    getNextPageParam: (last) => (last.page * last.pageSize < last.total ? last.page + 1 : undefined),
     enabled: kind !== 'search' || q.length > 0,
     placeholderData: keepPreviousData,
   });
@@ -58,56 +99,73 @@ export function Listing({ kind }: { kind: Kind }) {
     const next = new URLSearchParams(params);
     if (v) next.set(k, v);
     else next.delete(k);
-    if (k !== 'page') next.delete('page');
-    setParams(next);
+    setParams(next, { replace: true });
   };
 
   if (kind === 'shelf' && cats.data && !category) return <div className="container page"><NotFoundBlock /></div>;
-  const selectedAuthors = author ? author.split(',') : [];
+
+  const list = books.data?.pages.flatMap((p) => p.data) ?? [];
+  const total = books.data?.pages[0]?.total ?? 0;
+  const copy = category ? shelfCopy[category.shelf_color] : undefined;
+  const unit = copy?.unit ?? 'كتاب';
+  const maxPct = kind === 'offers' ? Math.max(0, ...list.map((b) => Math.round((1 - Number(b.final_price) / Number(b.price)) * 100))) : 0;
+  const authorOptions = [{ id: '', label: 'الكل' }, ...(authors.data ?? []).map((a) => ({ id: a.slug, label: a.name_ar }))];
 
   return (
-    <>
-      <div className="shelf-banner" style={{ ['--shelf' as string]: category ? `var(--shelf-${category.shelf_color})` : 'var(--blue-900)' }}>
-        <div className="container">
-          <nav className="crumbs" aria-label="المسار"><Link to="/">الرئيسية</Link> <span>‹</span> <span>{kind === 'search' ? 'البحث' : title}</span></nav>
-          <h1>{title ?? '…'}</h1>
-          <p>{kind === 'shelf' ? (books.data ? booksCount(books.data.total) : '') : preset?.sub ?? (books.data ? booksCount(books.data.total) : '')}</p>
-        </div>
-      </div>
-      <div className="container">
-        <div className="toolbar">
-          {kind === 'shelf' && (authors.data ?? []).length > 1 && (
-            <div className="row wrap" style={{ gap: 6 }}>
-              <button type="button" className={`chip ${selectedAuthors.length === 0 ? 'active' : ''}`} onClick={() => set('authors', null)}>كل الكتّاب</button>
-              {authors.data!.slice(0, 12).map((a) => {
-                const on = selectedAuthors.includes(a.slug);
-                return (
-                  <button type="button" key={a.id} className={`chip ${on ? 'active' : ''}`} aria-pressed={on}
-                    onClick={() => set('authors', (on ? selectedAuthors.filter((s) => s !== a.slug) : [...selectedAuthors, a.slug]).join(',') || null)}>
-                    {a.name_ar} <span className="small muted">{a.book_count}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          <span className="spacer" />
-          <label className="check small"><input type="checkbox" checked={inStock} onChange={(e) => set('in_stock', e.target.checked ? '1' : null)} /> المتوفر فقط</label>
-          <Select aria-label="ترتيب" value={sort} onChange={(e) => set('sort', e.target.value)}>
-            {sortOptions.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-          </Select>
-        </div>
+    <div className="container">
+      <nav className="crumbs" aria-label="المسار">
+        <Link to="/">الرئيسية</Link><span>/</span>
+        {kind === 'shelf' && <><span>الأقسام</span><span>/</span></>}
+        <span>{kind === 'search' ? 'البحث' : title}</span>
+      </nav>
 
-        {books.isLoading && <BookGridSkeleton />}
-        {books.error && <ErrorState error={books.error} retry={() => books.refetch()} />}
-        {books.data && books.data.data.length === 0 && (
-          kind === 'search'
-            ? <Empty art="🔍" title="لم نجد نتائج"><p>جرّب كلمات أخرى أو ابحث باسم الكاتب.</p><Link to="/bestsellers" className="btn btn-outline">تصفح الأكثر مبيعاً</Link></Empty>
-            : <Empty title="لا توجد كتب هنا بعد">{(author || inStock) && <button type="button" className="btn btn-outline" onClick={() => setParams(new URLSearchParams())}>إزالة التصفية</button>}</Empty>
-        )}
-        {books.data && books.data.data.length > 0 && <BookGrid books={books.data.data} />}
-        <Pagination page={books.data} onPage={(p) => { set('page', String(p)); window.scrollTo(0, 0); }} />
-        {kind === 'search' && !q && <Empty art="🔍" title="ابحث عن كتابك">اكتب اسم الكتاب أو الكاتب في شريط البحث.</Empty>}
-      </div>
-    </>
+      {kind === 'shelf' && category && (
+        <Banner eyebrow="رف" title={category.shelf_color === 'english' ? 'English Books' : category.name_ar} latin={category.shelf_color === 'english'}
+          sub={copy?.sub} bg={copy?.bg ?? 'var(--navy)'} art={category.banner_url} />
+      )}
+      {kind === 'bestsellers' && <Banner eyebrow={preset!.eyebrow} title={preset!.title} sub={preset!.sub} bg="var(--navy)" />}
+      {kind === 'new' && <Banner eyebrow={preset!.eyebrow} title={preset!.title} sub={preset!.sub} bg="#f6edd8" light />}
+      {kind === 'offers' && <Banner eyebrow={preset!.eyebrow} title={preset!.title} sub={preset!.sub} bg="#7a1f1f" chip={maxPct > 0 ? `خصومات حتى ${maxPct}%` : undefined} />}
+      {kind === 'search' && <div className="page-title" style={{ marginTop: 8 }}><h1>{q ? title : 'البحث'}</h1></div>}
+
+      {(kind === 'new' || kind === 'offers') && (cats.data ?? []).length > 0 && (
+        <div className="row wrap" style={{ gap: 8, marginTop: 32 }}>
+          <button type="button" className={`chip-sm ${!chipCategory ? 'active' : ''}`} onClick={() => set('category', null)}>الكل</button>
+          {cats.data!.map((c) => (
+            <button type="button" key={c.id} className={`chip-sm ${chipCategory === c.slug ? 'active' : ''}`} onClick={() => set('category', c.slug)}>{c.name_ar}</button>
+          ))}
+        </div>
+      )}
+
+      {(kind !== 'search' || q) && (
+        <div className="list-toolbar" style={kind === 'new' || kind === 'offers' ? { marginTop: 20 } : undefined}>
+          <span className="count">{books.data ? (kind === 'shelf' ? `${total} ${unit}` : booksCount(total)) : ''}</span>
+          {kind === 'shelf' && authorOptions.length > 2 && <SelectPill label="الكاتب" value={author} options={authorOptions} onChange={(v) => set('authors', v || null)} />}
+          <SelectPill label="رتّب حسب" value={sort} options={sortOptions} onChange={(v) => set('sort', v)} />
+        </div>
+      )}
+
+      {books.isLoading && <BookGridSkeleton />}
+      {books.error && <ErrorState error={books.error} retry={() => books.refetch()} />}
+      {books.data && list.length === 0 && (
+        kind === 'search'
+          ? <Empty art="🔍" title="لم نجد نتائج"><p>جرّب كلمات أخرى أو ابحث باسم الكاتب.</p><Link to="/bestsellers" className="btn btn-outline">تصفح الأكثر مبيعاً</Link></Empty>
+          : <Empty title="لا توجد كتب هنا بعد">{(author || chipCategory) && <button type="button" className="btn btn-outline" onClick={() => setParams(new URLSearchParams())}>إزالة التصفية</button>}</Empty>
+      )}
+      {list.length > 0 && <BookGrid books={list} badge={kind === 'new' ? () => 'جديد' : undefined} />}
+      {list.length > 0 && (
+        <div className="load-more">
+          <span>عرضنا <b className="num">{list.length}</b> من <b className="num">{total}</b> {unit === 'كتاب' ? 'كتاباً' : unit}</span>
+          <span className="track"><b style={{ width: `${Math.min(100, (list.length / Math.max(total, 1)) * 100)}%` }} /></span>
+          {books.hasNextPage && (
+            <button type="button" className="btn btn-outline" onClick={() => books.fetchNextPage()} disabled={books.isFetchingNextPage}>
+              {books.isFetchingNextPage ? <Spinner /> : `حمّل المزيد من ${kind === 'shelf' && category ? (category.shelf_color === 'novels' ? 'الروايات' : category.shelf_color === 'poetry' ? 'الدواوين' : 'الكتب') : 'الكتب'}`}
+            </button>
+          )}
+        </div>
+      )}
+      {kind === 'search' && !q && <Empty art="🔍" title="ابحث عن كتابك">اكتب اسم الكتاب أو الكاتب في شريط البحث.</Empty>}
+      <div style={{ height: 96 }} />
+    </div>
   );
 }
