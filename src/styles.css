@@ -90,7 +90,7 @@ p { margin: 0 0 var(--s-sm); }
 .container { max-width: var(--container); margin: 0 auto; padding: 0 var(--s-xl); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 main { min-height: 60vh; }
-.page { padding: var(--s-2xl) 0 64px; }
+.page { padding-block: var(--s-2xl) 64px; }
 .page-title { margin-bottom: var(--s-xl); }
 .page-title p { color: var(--paper-600); margin: 4px 0 0; }
 
@@ -616,7 +616,7 @@ main { min-height: 60vh; }
   .hero h1 { font-size: 72px; }
   .shelf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tag-shelf { grid-template-columns: repeat(3, 1fr); row-gap: 40px; }
-  .best-card { grid-template-columns: minmax(0, 1fr) 100px; padding: 24px; gap: 16px; }
+  .best-card { grid-template-columns: 100px minmax(0, 1fr); padding: 24px; gap: 16px; }
   .best-card .rank { display: none; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .spine { width: 90px; }
@@ -700,7 +700,7 @@ main { min-height: 60vh; }
   .account-nav .sep { display: none; }
   .invoice { padding: var(--s-lg); }
   .auth-wrap .card { padding: var(--s-xl); }
-  .page { padding: var(--s-xl) 0 48px; }
+  .page { padding-block: var(--s-xl) 48px; }
   .order-row { grid-template-columns: 44px 1fr; }
   .order-row > :last-child { grid-column: 1 / -1; }
 }
@@ -1018,4 +1018,24 @@ main { min-height: 60vh; }
   .checkout-head .secure-pill { display: none; }
   .step { padding: 20px; }
   .step-sum { padding-inline-start: 0; }
+}
+
+/* ---------- Phones / iOS Safari ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { overflow-x: hidden; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
+.two-col > *, .checkout-grid > *, .contact-grid > *, .br-grid > * { min-width: 0; }
+.checkout-main { min-height: calc(100dvh - 88px); }
+@media (max-width: 1000px) {
+  /* iOS zooms into any field under 16px when it gets focus */
+  input, select, textarea, .input, .select, .textarea { font-size: 16px; }
+  .cart-item { grid-template-columns: 64px minmax(0, 1fr) auto !important; }
+  .cart-item .row { flex-wrap: wrap; gap: 6px; }
+  .best-card h3 { font-size: 22px; line-height: 32px; }
+  .best-card .row .btn { padding: 0 16px; }
+}
+@media (max-width: 480px) {
+  .hero h1 { line-height: 1.25; }
+  .cart-item > b { font-size: 14px; white-space: nowrap; }
+  .wa-float { width: 48px; height: 48px; bottom: 16px; inset-inline-end: 16px; }
 }
