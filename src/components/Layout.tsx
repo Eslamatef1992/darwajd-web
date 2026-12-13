@@ -313,3 +313,21 @@ export function Layout() {
     </>
   );
 }
+
+/** Checkout keeps the page quiet: logo, a "secure payment" pill and the way back to the cart. */
+export function CheckoutLayout() {
+  useSettings();
+  useEffect(() => { window.scrollTo(0, 0); }, []);
+  return (
+    <>
+      <header className="checkout-head">
+        <div className="container">
+          <Logo />
+          <span className="secure-pill"><Icon name="lock" size={16} /> {t('دفع آمن ومشفّر')}</span>
+          <Link to="/cart" className="back">{t('العودة إلى السلة')} <Icon name="arrow" size={16} /></Link>
+        </div>
+      </header>
+      <main id="main" className="checkout-main"><Outlet /></main>
+    </>
+  );
+}

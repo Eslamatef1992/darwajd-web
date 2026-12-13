@@ -1,5 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
-import { Layout } from './components/Layout';
+import { CheckoutLayout, Layout } from './components/Layout';
 import { NotFoundBlock, useTitle } from './components/ui';
 import { AccountLayout } from './pages/account/AccountLayout';
 import { Addresses, Favourites, FollowedAuthors, MyReviews } from './pages/account/Lists';
@@ -26,6 +26,9 @@ function NotFound() {
 export function App() {
   return (
     <Routes>
+      <Route element={<CheckoutLayout />}>
+        <Route path="checkout" element={<Checkout />} />
+      </Route>
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="shelves/:slug" element={<Listing kind="shelf" />} />
@@ -38,7 +41,6 @@ export function App() {
         <Route path="authors" element={<AuthorsPage />} />
         <Route path="authors/:slug" element={<AuthorPage />} />
         <Route path="cart" element={<CartPage />} />
-        <Route path="checkout" element={<Checkout />} />
         <Route path="checkout/result" element={<CheckoutResult />} />
         <Route path="checkout/retry" element={<CheckoutRetry />} />
         <Route path="login" element={<Login />} />

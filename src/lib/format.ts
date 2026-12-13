@@ -68,10 +68,10 @@ export const orderStatus: Record<OrderStatus, { label: string; tone: Tone }> = {
 };
 
 export const paymentMethods: { id: PaymentMethod; label: string; hint: string }[] = [
-  { id: 'knet', label: t('كي نت'), hint: t('بطاقات البنوك الكويتية') },
-  { id: 'cc', label: t('فيزا / ماستركارد'), hint: t('بطاقات الائتمان') },
-  { id: 'apple-pay', label: 'Apple Pay', hint: t('من أجهزة آبل') },
-  { id: 'google-pay', label: 'Google Pay', hint: t('من أجهزة أندرويد') },
+  { id: 'knet', label: 'K-Net', hint: t('ستنتقل إلى صفحة K-Net الآمنة لإتمام الدفع.') },
+  { id: 'cc', label: t('بطاقة ائتمان أو مدى'), hint: 'Visa · Mastercard' },
+  { id: 'apple-pay', label: 'Apple Pay', hint: t('ادفع بلمسة من جهازك') },
+  { id: 'google-pay', label: 'Google Pay', hint: '' },
 ];
 export const paymentLabel = (m: string | null | undefined) =>
   paymentMethods.find((p) => p.id === m)?.label ?? ({ 'samsung-pay': 'Samsung Pay' } as Record<string, string>)[m ?? ''] ?? m ?? '—';

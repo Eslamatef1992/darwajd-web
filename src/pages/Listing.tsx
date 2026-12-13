@@ -2,7 +2,8 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-qu
 import type { CSSProperties } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api, type Page } from '../api/client';
-import type { AuthorSummary, Book, Category } from '../api/types';
+import type { Author, AuthorSummary, Book, Category } from '../api/types';
+import { useFollow } from '../components/social';
 import { BookGrid, BookGridSkeleton } from '../components/books';
 import { Crumbs, Empty, ErrorState, NotFoundBlock, Spinner, useTitle } from '../components/ui';
 import { booksCount } from '../lib/format';
@@ -154,7 +155,9 @@ export function Listing({ kind }: { kind: Kind }) {
 
       {books.isLoading && <BookGridSkeleton />}
       {books.error && <ErrorState error={books.error} retry={() => books.refetch()} />}
-      {books.data && list.length === 0 && !sample && (
+      {books.data && list.length === 0 && !sample && kind === 'shelf' && author && !author.includes(',') && category ? (
+        <AuthorUnavailable slug={author} category={category} />
+      ) : books.data && list.length === 0 && !sample && (
         kind === 'search'
           ? <Empty art="🔍" title={t('لم نجد نتائج')}><p>{t('جرّب كلمات أخرى أو ابحث باسم الكاتب.')}</p><Link to="/bestsellers" className="btn btn-outline">{t('تصفح الأكثر مبيعاً')}</Link></Empty>
           : <Empty title={t('لا توجد كتب هنا بعد')}>{(author || chipCategory) && <button type="button" className="btn btn-outline" onClick={() => setParams(new URLSearchParams())}>{t('إزالة التصفية')}</button>}</Empty>
@@ -174,5 +177,38 @@ export function Listing({ kind }: { kind: Kind }) {
       {kind === 'search' && !q && <Empty art="🔍" title={t('ابحث عن كتابك')}>{t('اكتب اسم الكتاب أو الكاتب في شريط البحث.')}</Empty>}
       <div style={{ height: 96 }} />
     </div>
+  );
+}
+
+/** Shelf filtered by an author with nothing on it (03.ج): "غير متوفر", follow the author, and what is on the shelf now. */
+function AuthorUnavailable({ slug, category }: { slug: string; category: Category }) {
+  const author = useQuery({ queryKey: ['author', slug], queryFn: () => api<Author>(`/authors/${slug}`) });
+  const a = author.data;
+  const follow = useFollow(a);
+  const shelfBooks = useQuery({
+    queryKey: ['shelf-now', category.slug],
+    queryFn: () => api<Page<Book>>('/books', { query: { category: category.slug, in_stock: true, sort: 'bestsellers', pageSize: 4 } }),
+  });
+  const now = shelfBooks.data?.data.length ? shelfBooks.data.data : sampleShelf(category.shelf_color).slice(0, 4);
+  const plural = category.shelf_color === 'novels' ? t('روايات') : category.shelf_color === 'poetry' ? t('دواوين') : t('كتب');
+  const his = category.shelf_color === 'novels' ? t('رواياته') : category.shelf_color === 'poetry' ? t('دواوينه') : t('كتبه');
+  const name = a ? loc(a.name_ar, a.name_en) : '';
+  return (
+    <section className="author-empty">
+      <Empty title={t('غير متوفر')}>
+        {a && <p>{t('{0} {1} غير متوفرة حاليًا.', plural, name)}</p>}
+        {a && (
+          <div className="follow-box">
+            <span>{a.upcoming_title_ar ? t('سنُعلمك فور توفّر {0} أو صدور «{1}».', his, loc(a.upcoming_title_ar, a.upcoming_title_en ?? null)) : t('سنُعلمك فور توفّر {0} أو صدور كتاب جديد له.', his)}</span>
+            {follow.following
+              ? <button type="button" className="btn btn-outline" onClick={follow.open}><Icon name="check" size={16} /> {t('تتابعه')}</button>
+              : <button type="button" className="btn btn-primary" onClick={follow.open}><Icon name="bell" size={16} /> {t('تابعه')}</button>}
+          </div>
+        )}
+      </Empty>
+      <div className="sec-head"><div><h2>{t('{0} متوفرة الآن', plural)}</h2><p>{t('من الرف نفسه، لكتّاب آخرين')}</p></div></div>
+      <BookGrid books={now} board={`var(--shelf-${category.shelf_color})`} />
+      {follow.ui}
+    </section>
   );
 }

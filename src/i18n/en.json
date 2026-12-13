@@ -573,5 +573,21 @@
   "الكتب الأكثر طلبًا هذا الشهر. الترتيب حسب المبيعات الفعلية في وجد، وآخر تحديث يوم الأحد.": "The most ordered books this month, ranked by actual sales at Wajd. Last updated Sunday.",
   "كتب صدرت خلال آخر 60 يومًا. ولكي لا يفوتك الجديد، تابع الكتّاب الذين تحبهم وسنُعلمك فور صدور أي جديد لهم.": "Books released in the last 60 days. To never miss what's new, follow the authors you love and we'll tell you the moment they publish.",
   "الأول هذا الشهر: «{0}»": "No. 1 this month: “{0}”",
-  "تصفّح الآن": "Browse now"
+  "تصفّح الآن": "Browse now",
+  "دفع آمن ومشفّر": "Secure, encrypted payment",
+  "العودة إلى السلة": "Back to cart",
+  "ستنتقل إلى صفحة K-Net الآمنة لإتمام الدفع.": "You'll go to K-Net's secure page to complete payment.",
+  "بطاقة ائتمان أو مدى": "Credit or Mada card",
+  "ادفع بلمسة من جهازك": "Pay with a touch from your device",
+  "تغيير": "Change",
+  "ثلاث خطوات قصيرة، ويصلك طلبك خلال يومين.": "Three short steps, and your order arrives within two days.",
+  "العنوان": "Address",
+  "توصيل عادي": "Standard delivery",
+  "متابعة إلى الدفع": "Continue to payment",
+  "ملخص الطلب · {0}": "Order summary · {0}",
+  "الكمية {0}": "Qty {0}",
+  "بالضغط على «ادفع» توافق على": "By pressing “Pay” you agree to the",
+  "الشروط وسياسة الإرجاع": "terms and return policy",
+  "سنُعلمك فور توفّر {0} أو صدور «{1}».": "We'll let you know when {0} are back or when “{1}” comes out.",
+  "{0} متوفرة الآن": "{0} available now"
 }
