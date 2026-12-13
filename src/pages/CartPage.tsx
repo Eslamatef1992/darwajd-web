@@ -60,7 +60,7 @@ export function CartPage() {
   const navigate = useNavigate();
   const q = quote.data;
   if (lines.length === 0) {
-    return <div className="container page"><Empty art="🛒" title={t('سلتك فارغة')}><p>{t('لم تضف أي كتاب بعد.')}</p><Link to="/" className="btn btn-primary">{t('تصفح الكتب')}</Link></Empty></div>;
+    return <div className="container page"><Empty title={t('سلة المشتريات فارغة')}><p>{t('الرفوف مليئة بكتب تنتظرك. ابدأ بالأكثر مبيعًا أو تصفّح الأقسام.')}</p><div className="empty-actions"><Link to="/books" className="btn btn-primary">{t('تصفّح الرفوف')}</Link><Link to="/bestsellers" className="btn btn-outline">{t('الأكثر مبيعاً')}</Link></div></Empty></div>;
   }
   return (
     <div className="container page">

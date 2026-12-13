@@ -1,7 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { Fragment, createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { Page } from '../api/client';
 import { t } from '../i18n';
+import { Icon } from './icons';
 
 type BtnVariant = 'primary' | 'accent' | 'outline' | 'ghost' | 'danger';
 
@@ -43,10 +44,11 @@ export function Spinner() {
   return <div className="center"><div className="spinner" role="status" aria-label={t('جارٍ التحميل')} /></div>;
 }
 
-export function Empty({ art = '📚', title, children }: { art?: string; title: string; children?: ReactNode }) {
+/** Empty state; without `art` it shows the design's empty-shelf illustration. */
+export function Empty({ art, title, children }: { art?: string; title: string; children?: ReactNode }) {
   return (
     <div className="empty">
-      <div className="art" aria-hidden="true">{art}</div>
+      {art ? <div className="art" aria-hidden="true">{art}</div> : <img className="empty-shelf" src="/img/empty-shelf.png" alt="" width={360} height={220} />}
       <h3>{title}</h3>
       {children}
     </div>
@@ -70,6 +72,18 @@ export function NotFoundBlock() {
       <p>{t('ربما نُقل الكتاب أو تغير الرابط.')}</p>
       <Link to="/" className="btn btn-primary">{t('العودة للرئيسية')}</Link>
     </Empty>
+  );
+}
+
+/** Breadcrumb: Home › … › current page. */
+export function Crumbs({ items }: { items: { label: string; to?: string }[] }) {
+  return (
+    <nav className="crumbs" aria-label={t('المسار')}>
+      <Link to="/">{t('الرئيسية')}</Link>
+      {items.map((it, i) => (
+        <Fragment key={i}><Icon name="chevron" size={14} />{it.to ? <Link to={it.to}>{it.label}</Link> : <b>{it.label}</b>}</Fragment>
+      ))}
+    </nav>
   );
 }
 

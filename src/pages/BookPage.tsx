@@ -1,15 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ApiError, api, type Page } from '../api/client';
-import type { BookDetail, Review } from '../api/types';
+import { api, type Page } from '../api/client';
+import type { Author, BookDetail, Review } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { useCart } from '../cart/CartContext';
 import { BookCover, BookShelf, Price, QtyStepper, Stars, StockStatusLabel } from '../components/books';
 import { Icon } from '../components/icons';
-import { Button, ErrorState, Field, Input, Modal, Pagination, Spinner, Textarea, useTitle, useToast } from '../components/ui';
-import { dateOnly } from '../lib/format';
-import { t, loc } from '../i18n';
+import { Button, ErrorState, Input, Pagination, Spinner, useTitle, useToast } from '../components/ui';
+import { Initial, LoginToReview, ReviewCard, ReviewModal, StarRow, useFollow } from '../components/social';
+import { isEn, t, loc } from '../i18n';
+
+const nf = new Intl.NumberFormat('en-US');
 
 function NotifyMe({ slug }: { slug: string }) {
   const { customer } = useAuth();
@@ -29,79 +31,79 @@ function NotifyMe({ slug }: { slug: string }) {
   );
 }
 
-function ReviewForm({ slug, onClose }: { slug: string; onClose: () => void }) {
-  const { customer } = useAuth();
-  const qc = useQueryClient();
-  const toast = useToast();
-  const [rating, setRating] = useState(0);
-  const [name, setName] = useState('');
-  const [body, setBody] = useState('');
-  const m = useMutation({
-    mutationFn: () => api(`/books/${slug}/reviews`, { body: { rating, body, name: customer ? undefined : name } }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['reviews', slug] });
-      qc.invalidateQueries({ queryKey: ['book', slug] });
-      toast(t('شكراً! تم نشر تقييمك'));
-      onClose();
-    },
-  });
-  const errs = m.error instanceof ApiError ? m.error.fieldErrors() : {};
-  return (
-    <Modal title={t('اكتب تقييمك')} onClose={onClose}>
-      <form className="stack" onSubmit={(e) => { e.preventDefault(); if (rating) m.mutate(); }}>
-        <div>
-          <div className="small muted">{t('تقييمك')}</div>
-          <div className="star-input" role="radiogroup" aria-label={t('التقييم')}>
-            {[1, 2, 3, 4, 5].map((i) => (
-              <button key={i} type="button" role="radio" aria-checked={rating === i} aria-label={t('{0} من 5', i)} className={i <= rating ? 'on' : ''} onClick={() => setRating(i)}>★</button>
-            ))}
-          </div>
-        </div>
-        {!customer && <Field label={t('اسمك')} error={errs.name}><Input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} /></Field>}
-        <Field label={t('رأيك في الكتاب (اختياري)')}><Textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={3000} /></Field>
-        {m.error && !Object.keys(errs).length && <div className="alert alert-error">{(m.error as Error).message}</div>}
-        <Button type="submit" disabled={!rating} loading={m.isPending}>{t('نشر التقييم')}</Button>
-      </form>
-    </Modal>
-  );
-}
-
 function Reviews({ book }: { book: BookDetail }) {
   const [page, setPage] = useState(1);
   const [writing, setWriting] = useState(false);
+  const { customer } = useAuth();
+  const toast = useToast();
   const reviews = useQuery({
     queryKey: ['reviews', book.slug, page],
-    queryFn: () => api<Page<Review> & { breakdown: Record<string, number> }>(`/books/${book.slug}/reviews`, { query: { page, pageSize: 10 } }),
+    queryFn: () => api<Page<Review> & { breakdown: Record<string, number> }>(`/books/${book.slug}/reviews`, { query: { page, pageSize: 6 } }),
   });
   const r = reviews.data;
+  const title = loc(book.title_ar, book.title_en);
+  const quoted = isEn ? `“${title}”` : `«${title}»`;
+  const author = book.author_name ? loc(book.author_name, book.author_name_en ?? null) : '';
   return (
-    <section className="section" id="reviews">
-      <div className="section-head">
-        <h2>{t('آراء القراء')}</h2>
-        <Button variant="outline" onClick={() => setWriting(true)}><Icon name="star" size={18} /> {t('اكتب تقييماً')}</Button>
+    <section className="author-reviews book-reviews" id="reviews">
+      <div className="ar-head">
+        <h2>{t('آراء القرّاء في {0}', quoted)}</h2>
       </div>
-      <div className="reviews-grid">
-        <div className="card card-pad rating-summary">
-          <div className="big num">{book.rating?.toFixed(1) ?? '—'}</div>
-          <Stars value={book.rating} />
-          <div className="small muted" style={{ marginBottom: 12 }}>{book.review_count} {t('تقييم')}</div>
-          {[5, 4, 3, 2, 1].map((s) => {
-            const n = r?.breakdown[s] ?? 0;
-            return <div className="bar" key={s}><span className="num">{s}★</span><i><b style={{ width: `${r?.total ? (n / r.total) * 100 : 0}%` }} /></i><span className="num small muted">{n}</span></div>;
-          })}
-        </div>
-        <div>
-          {r && r.data.length === 0 && <p className="muted">{t('لا توجد تقييمات بعد. كن أول من يقيّم هذا الكتاب.')}</p>}
-          {r?.data.map((rv) => (
-            <div className="review" key={rv.id}>
-              <div className="row"><b>{rv.name}</b><Stars value={rv.rating} /><span className="spacer" /><span className="small muted">{dateOnly(rv.created_at)}</span></div>
-              {rv.body && <p style={{ marginTop: 6 }}>{rv.body}</p>}
+      <div className="reward-bar"><Icon name="star" size={18} /> {t('قيّم كتابًا اشتريته، واحصل على خصم 5% على طلبك القادم.')} <span className="reward-pill">{t('خصم 5%')}</span></div>
+      <div className="br-grid">
+        <div className="review-list">
+          {r && r.data.length === 0 && (
+            <div className="first-review">
+              <Icon name="star" size={22} />
+              <b>{t('ما رأيك في {0}؟', quoted)}</b>
+              <p className="muted small">{t('رأيك يساعد قارئًا آخر على الاختيار')}</p>
+              <button type="button" className="btn btn-outline" onClick={() => setWriting(true)}><Icon name="star" size={18} /> {t('اكتب رأيك')}</button>
             </div>
-          ))}
+          )}
+          {r?.data.map((rv) => <ReviewCard key={rv.id} review={rv} />)}
           <Pagination page={r} onPage={setPage} />
         </div>
+        <aside className="rating-card">
+          <div className="score"><b className="num">{book.rating ? book.rating.toFixed(1) : '—'}</b><div><StarRow value={book.rating ?? 0} size={18} /><small>{t('من {0} رأي', nf.format(book.review_count))}</small></div></div>
+          {[5, 4, 3, 2, 1].map((s) => {
+            const n = r?.breakdown[s] ?? 0;
+            const pct = r?.total ? Math.round((n / r.total) * 100) : 0;
+            return <div className="bar" key={s}><span className="num">{s} ★</span><i><b style={{ width: `${pct}%` }} /></i><span className="num pct">{pct}%</span></div>;
+          })}
+          <Button block onClick={() => setWriting(true)}><Icon name="star" size={18} /> {t('اكتب رأيك')}</Button>
+        </aside>
       </div>
-      {writing && <ReviewForm slug={book.slug} onClose={() => setWriting(false)} />}
+      {writing && (customer
+        ? <ReviewModal books={[book]} subtitle={`${isEn ? '' : 'عن '}${quoted}${author ? ` — ${author}` : ''}`} onClose={() => setWriting(false)}
+            onDone={(reward) => toast(reward ? t('شكراً! نُشر رأيك. كود خصمك 5%: {0}', reward.code) : t('شكراً! نُشر رأيك'))} />
+        : <LoginToReview onClose={() => setWriting(false)} />)}
+    </section>
+  );
+}
+
+/** "عن الكاتب" card on the book page, with the same follow flow as the author page. */
+function AboutAuthor({ slug }: { slug: string }) {
+  const author = useQuery({ queryKey: ['author', slug], queryFn: () => api<Author>(`/authors/${slug}`) });
+  const a = author.data;
+  const follow = useFollow(a);
+  if (!a) return null;
+  const name = loc(a.name_ar, a.name_en);
+  const bio = loc(a.bio ?? '', a.bio_en ?? null);
+  return (
+    <section className="about-author">
+      {a.photo_url ? <img className="pic" src={a.photo_url} alt={name} /> : <Initial name={name} className="pic" />}
+      <div className="txt">
+        <small>{t('عن الكاتب')}</small>
+        <h3><Link to={`/authors/${a.slug}`}>{name}</Link></h3>
+        {bio && <p>{bio}</p>}
+      </div>
+      <div className="acts">
+        {follow.following
+          ? <button type="button" className="btn follow-outline on" onClick={follow.open}><Icon name="check" size={18} /> {t('تتابعه')}</button>
+          : <button type="button" className="btn follow-outline" onClick={follow.open}><Icon name="bell" size={18} /> {t('تابع {0}', name)}</button>}
+        <Link className="link-btn" to={`/authors/${a.slug}`}>{t('كل كتب {0} ({1})', name, nf.format(a.books.length))} <Icon name="arrow" size={16} /></Link>
+      </div>
+      {follow.ui}
     </section>
   );
 }
@@ -174,6 +176,8 @@ export function BookPage() {
           </dl>
         </div>
       </div>
+
+      {b.author_slug && <AboutAuthor slug={b.author_slug} />}
 
       <Reviews book={b} />
 

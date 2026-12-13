@@ -31,7 +31,7 @@ export function Addresses() {
     <div>
       <div className="row" style={{ marginBottom: 16 }}><h3>{t('عناويني')}</h3><span className="spacer" /><Button size="sm" onClick={() => setEditing({ value: emptyAddress, is_default: false })}><Icon name="plus" size={16} /> {t('عنوان جديد')}</Button></div>
       {list.isLoading && <Spinner />}
-      {list.data?.length === 0 && <Empty art="📍" title={t('لا توجد عناوين محفوظة')}>{t('أضف عنواناً لتسريع طلباتك القادمة.')}</Empty>}
+      {list.data?.length === 0 && <Empty title={t('لا توجد عناوين محفوظة')}>{t('أضف عنواناً لتسريع طلباتك القادمة.')}</Empty>}
       <div className="list-grid">
         {list.data?.map((a) => (
           <div key={a.id} className="card address-card">
@@ -69,7 +69,7 @@ export function Favourites() {
   useTitle(t('المفضلة'));
   const list = useQuery({ queryKey: ['account', 'favourites'], queryFn: () => api<Book[]>('/account/favourites') });
   if (list.isLoading) return <Spinner />;
-  if (!list.data?.length) return <Empty art="♡" title={t('لا توجد كتب في المفضلة')}><p>{t('اضغط على القلب في صفحة أي كتاب لحفظه هنا.')}</p><Link to="/" className="btn btn-primary">{t('تصفح الكتب')}</Link></Empty>;
+  if (!list.data?.length) return <Empty title={t('لا توجد كتب في المفضلة')}><p>{t('اضغط على القلب في صفحة أي كتاب لحفظه هنا.')}</p><Link to="/" className="btn btn-primary">{t('تصفح الكتب')}</Link></Empty>;
   return <BookGrid books={list.data} />;
 }
 
@@ -82,7 +82,7 @@ export function FollowedAuthors() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['account', 'follows'] }),
   });
   if (list.isLoading) return <Spinner />;
-  if (!list.data?.length) return <Empty art="✍️" title={t('لا تتابع أي كاتب بعد')}><p>{t('تابع كتّابك المفضلين لتصلك رسالة عند صدور كتاب جديد.')}</p><Link to="/authors" className="btn btn-primary">{t('تصفح الكتّاب')}</Link></Empty>;
+  if (!list.data?.length) return <Empty title={t('لا تتابع أي كاتب بعد')}><p>{t('تابع كتّابك المفضلين لتصلك رسالة عند صدور كتاب جديد.')}</p><Link to="/authors" className="btn btn-primary">{t('تصفح الكتّاب')}</Link></Empty>;
   return (
     <div className="list-grid">
       {list.data.map((a) => (
@@ -107,7 +107,7 @@ export function MyReviews() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['account', 'reviews'] }),
   });
   if (list.isLoading) return <Spinner />;
-  if (!list.data?.length) return <Empty art="★" title={t('لم تكتب أي تقييم بعد')}><p>{t('شاركنا رأيك في الكتب التي قرأتها.')}</p></Empty>;
+  if (!list.data?.length) return <Empty title={t('لم تكتب أي تقييم بعد')}><p>{t('شاركنا رأيك في الكتب التي قرأتها.')}</p></Empty>;
   return (
     <div className="card">
       {list.data.map((r) => (

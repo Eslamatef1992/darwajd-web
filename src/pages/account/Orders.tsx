@@ -34,7 +34,7 @@ export function Orders() {
         ))}
       </div>
       {orders.isLoading && <Spinner />}
-      {orders.data?.data.length === 0 && <Empty art="📦" title={t('لا توجد طلبات هنا')}><Link to="/" className="btn btn-primary">{t('تصفح الكتب')}</Link></Empty>}
+      {orders.data?.data.length === 0 && <Empty title={t('لا توجد طلبات هنا')}><Link to="/" className="btn btn-primary">{t('تصفح الكتب')}</Link></Empty>}
       {!!orders.data?.data.length && (
         <div className="card">
           {orders.data.data.map((o) => (

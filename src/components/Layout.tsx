@@ -205,10 +205,10 @@ function CartDrawer() {
         <div className="drawer-body">
           {lines.length === 0 ? (
             <div className="empty">
-              <div className="art">🛒</div>
-              <h3>{t('سلتك فارغة')}</h3>
-              <p>{t('ابدأ بإضافة كتابك القادم.')}</p>
-              <Button onClick={() => go('/')}>{t('تصفح الكتب')}</Button>
+              <img className="empty-shelf" src="/img/empty-shelf.png" alt="" width={300} />
+              <h3>{t('سلة المشتريات فارغة')}</h3>
+              <p>{t('الرفوف مليئة بكتب تنتظرك. ابدأ بالأكثر مبيعًا أو تصفّح الأقسام.')}</p>
+              <div className="empty-actions"><Button onClick={() => go('/books')}>{t('تصفّح الرفوف')}</Button><Button variant="outline" onClick={() => go('/bestsellers')}>{t('الأكثر مبيعاً')}</Button></div>
             </div>
           ) : (
             lines.map((l) => {

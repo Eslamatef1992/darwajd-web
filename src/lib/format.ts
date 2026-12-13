@@ -78,3 +78,16 @@ export function booksCount(n: number): string {
   if (n <= 10) return t('{0} كتب', n);
   return t('{0} كتاباً', n);
 }
+
+/** "قبل 3 أيام" / "3 days ago" using the browser's relative time formatter. */
+export function timeAgo(iso: string): string {
+  const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+  const rtf = new Intl.RelativeTimeFormat(dateLocale, { numeric: 'auto' });
+  const steps: [number, Intl.RelativeTimeFormatUnit][] = [[60, 'second'], [60, 'minute'], [24, 'hour'], [7, 'day'], [4.35, 'week'], [12, 'month'], [Infinity, 'year']];
+  let v = diff;
+  for (const [n, unit] of steps) {
+    if (Math.abs(v) < n) return rtf.format(-Math.round(v), unit);
+    v /= n;
+  }
+  return '';
+}

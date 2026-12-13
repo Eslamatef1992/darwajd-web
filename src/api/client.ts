@@ -47,9 +47,9 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
       method: opts.method ?? (opts.body ? 'POST' : 'GET'),
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(opts.body && !(opts.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
       },
-      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      body: opts.body instanceof FormData ? opts.body : opts.body ? JSON.stringify(opts.body) : undefined,
     });
   } catch {
     throw new ApiError(0, 'network_error', t('تعذر الاتصال بالخادم. تحقق من اتصالك بالإنترنت.'));
@@ -65,6 +65,7 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
 
 /** Arabic messages for the API error codes customers can see. */
 const errorText: Record<string, string> = {
+  invalid_file_type: t('أرفق ملف Word فقط (.doc أو .docx)'),
   invalid_credentials: t('البريد الإلكتروني أو كلمة المرور غير صحيحة'),
   unauthenticated: t('الرجاء تسجيل الدخول'),
   validation_error: t('تحقق من الحقول المظللة'),

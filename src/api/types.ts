@@ -28,6 +28,7 @@ export interface Book {
   rating: number | null;
   review_count: number;
   created_at: string;
+  published_year?: number | null;
   /** Design sample shown while the shop has no books yet; not orderable. */
   sample?: boolean;
   /** Badge drawn on sample books (design only). */
@@ -57,7 +58,10 @@ export interface Review {
   body: string | null;
   created_at: string;
   book_title?: string;
+  book_title_en?: string | null;
   book_slug?: string;
+  helpful_count?: number;
+  verified?: boolean;
 }
 
 export interface Author {
@@ -67,10 +71,18 @@ export interface Author {
   slug: string;
   bio: string | null;
   photo_url: string | null;
+  bio_en?: string | null;
+  upcoming_title_ar?: string | null;
+  upcoming_title_en?: string | null;
+  upcoming_note?: string | null;
+  upcoming_cover_url?: string | null;
   books: Book[];
   follower_count: number;
+  follower_initials?: string[];
   is_following: boolean;
   reviews: Review[];
+  rating?: number | null;
+  review_count?: number;
 }
 
 export interface StoreSettings {

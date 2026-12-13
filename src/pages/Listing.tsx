@@ -4,7 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api, type Page } from '../api/client';
 import type { AuthorSummary, Book, Category } from '../api/types';
 import { BookGrid, BookGridSkeleton } from '../components/books';
-import { Empty, ErrorState, NotFoundBlock, Spinner, useTitle } from '../components/ui';
+import { Crumbs, Empty, ErrorState, NotFoundBlock, Spinner, useTitle } from '../components/ui';
 import { booksCount } from '../lib/format';
 import { useCategories } from '../lib/queries';
 import { defaultBanner, sampleShelf } from '../lib/sampleHome';
@@ -26,8 +26,8 @@ type Kind = 'shelf' | 'all' | 'bestsellers' | 'new' | 'offers' | 'search';
 
 const fixed: Record<Exclude<Kind, 'shelf' | 'search'>, { title: string; sub: string; eyebrow: string; sort: string; offers?: boolean }> = {
   all: { title: t('كل الكتب'), eyebrow: t('مكتبة وجد'), sub: t('كل ما على رفوفنا من روايات وشعر وتطوير ذات وكتب إنجليزية.'), sort: 'newest' },
-  bestsellers: { title: t('الأكثر مبيعاً'), eyebrow: t('اختيارات القراء'), sub: t('الكتب التي يطلبها القراء في الكويت أكثر من غيرها هذا الشهر.'), sort: 'bestsellers' },
-  new: { title: t('وصل حديثاً'), eyebrow: t('آخر إصدارات وجد'), sub: t('أحدث ما وصل إلى رفوفنا من روايات وشعر وكتب، أول بأول.'), sort: 'newest' },
+  bestsellers: { title: t('الأكثر مبيعاً'), eyebrow: t('يُحدَّث أسبوعيًا'), sub: t('الكتب الأكثر طلبًا هذا الشهر. الترتيب حسب المبيعات الفعلية في وجد، وآخر تحديث يوم الأحد.'), sort: 'bestsellers' },
+  new: { title: t('وصل حديثاً'), eyebrow: t('آخر إصدارات وجد'), sub: t('كتب صدرت خلال آخر 60 يومًا. ولكي لا يفوتك الجديد، تابع الكتّاب الذين تحبهم وسنُعلمك فور صدور أي جديد لهم.'), sort: 'newest' },
   offers: { title: t('العروض'), eyebrow: t('لفترة محدودة'), sub: t('كتب مختارة بأسعار مخفّضة، اطلبها قبل أن تنفد.'), sort: 'newest', offers: true },
 };
 
@@ -122,18 +122,16 @@ export function Listing({ kind }: { kind: Kind }) {
 
   return (
     <div className="container">
-      <nav className="crumbs" aria-label={t('المسار')}>
-        <Link to="/">{t('الرئيسية')}</Link><Icon name="chevron" size={14} />
-        <b>{kind === 'search' ? t('البحث') : kind === 'shelf' && category ? (category.shelf_color === 'english' ? 'English Books' : loc(category.name_ar, category.name_en)) : title}</b>
-      </nav>
+      <Crumbs items={[{ label: (kind === 'search' ? t('البحث') : kind === 'shelf' && category ? (category.shelf_color === 'english' ? 'English Books' : loc(category.name_ar, category.name_en)) : title) ?? '' }]} />
 
       {kind === 'shelf' && category && (
         <Banner eyebrow={t('رف')} title={category.shelf_color === 'english' ? 'English Books' : loc(category.name_ar, category.name_en)} latin={category.shelf_color === 'english'}
           sub={copy?.sub} bg={copy?.bg ?? 'var(--navy)'} art={category.banner_url || defaultBanner(category.shelf_color)} full={!category.banner_url} />
       )}
       {kind === 'all' && <Banner eyebrow={preset!.eyebrow} title={preset!.title} sub={preset!.sub} bg="var(--navy)" />}
-      {kind === 'bestsellers' && <Banner eyebrow={preset!.eyebrow} title={preset!.title} sub={preset!.sub} bg="var(--navy)" />}
-      {kind === 'new' && <Banner eyebrow={preset!.eyebrow} title={preset!.title} sub={preset!.sub} bg="#f6edd8" light />}
+      {kind === 'bestsellers' && <Banner eyebrow={preset!.eyebrow} title={preset!.title} sub={preset!.sub} bg="#0b1a3d" art="/img/banners/bestsellers.jpg" full
+        chip={sort === 'bestsellers' && real[0] ? t('الأول هذا الشهر: «{0}»', loc(real[0].title_ar, real[0].title_en)) : undefined} />}
+      {kind === 'new' && <Banner eyebrow={preset!.eyebrow} title={preset!.title} sub={preset!.sub} bg="#f7f1e6" light art="/img/banners/new.jpg" full />}
       {kind === 'offers' && <Banner eyebrow={preset!.eyebrow} title={preset!.title} sub={preset!.sub} bg="#7a1f1f" chip={maxPct > 0 ? t('خصومات حتى {0}%', maxPct) : undefined} />}
       {kind === 'search' && <div className="page-title" style={{ marginTop: 8 }}><h1>{q ? title : t('البحث')}</h1></div>}
 
