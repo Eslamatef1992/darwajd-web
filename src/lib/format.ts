@@ -1,6 +1,7 @@
 import type { AddressInput, OrderStatus, PaymentMethod } from '../api/types';
 import { dateLocale, isEn, t } from '../i18n';
 import { country, countries } from './region';
+import { areaEn, governorateEn } from './kuwait';
 
 /**
  * A KWD amount (as stored) shown in the visitor's currency, e.g. "د.ك 2.900" or "ر.س 35.38".
@@ -98,7 +99,7 @@ export const paymentLabel = (m: string | null | undefined) =>
 
 export function addressLine(a: Partial<AddressInput> | null | undefined): string {
   if (!a) return '';
-  return [a.governorate, a.area, a.block && t('قطعة {0}', a.block), a.street && t('شارع {0}', a.street), a.avenue && t('جادة {0}', a.avenue), a.house && t('منزل {0}', a.house), a.floor && t('دور {0}', a.floor), a.flat && t('شقة {0}', a.flat)]
+  return [isEn ? governorateEn(a.governorate) : a.governorate, isEn ? areaEn(a.area) : a.area, a.block && t('قطعة {0}', a.block), a.street && t('شارع {0}', a.street), a.avenue && t('جادة {0}', a.avenue), a.house && t('منزل {0}', a.house), a.floor && t('دور {0}', a.floor), a.flat && t('شقة {0}', a.flat)]
     .filter(Boolean)
     .join(t('، '));
 }
