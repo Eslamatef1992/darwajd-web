@@ -28,7 +28,7 @@ export function PayIcon({ name }: { name: string }) {
   return <img className="pay-icon" src={`/img/pay/${name}.png`} alt={alt[name]} width={38} height={24} />;
 }
 
-/** The brands UPayments accepts here, shown under the pay button. */
+/** The brands Tap accepts here, shown under the pay button. */
 export function PayIconsRow() {
   return <div className="pay-icons" dir="ltr">{['knet', 'visa', 'mastercard', 'apple-pay', 'google-pay'].map((n) => <PayIcon key={n} name={n} />)}</div>;
 }

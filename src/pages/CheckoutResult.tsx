@@ -12,13 +12,13 @@ import { PaymentOptions } from './Checkout';
 import { t } from '../i18n';
 
 /**
- * UPayments sends the customer back here (returnUrl / cancelUrl) with ?order=W-1xxxx and its own
- * track_id. The API re-checks the payment with UPayments, so the page shows paid, failed or still verifying.
+ * Tap sends the customer back here with ?order=W-1xxxx and its charge id (tap_id).
+ * The API re-checks the charge with Tap, so the page shows paid, failed or still verifying.
  */
 export function CheckoutResult() {
   const [params] = useSearchParams();
   const number = params.get('order') ?? '';
-  const trackId = params.get('track_id') ?? undefined;
+  const trackId = params.get('tap_id') ?? params.get('track_id') ?? undefined;
   const cancelled = params.get('cancelled') === '1';
   const token = params.get('token') ?? orderTokens.get(number);
   const { customer, loading } = useAuth();
@@ -26,7 +26,7 @@ export function CheckoutResult() {
 
   const order = useQuery({
     queryKey: ['order-result', number, trackId],
-    queryFn: () => api<Order>(`/orders/${encodeURIComponent(number)}`, { query: { token, track_id: trackId } }),
+    queryFn: () => api<Order>(`/orders/${encodeURIComponent(number)}`, { query: { token, tap_id: trackId } }),
     enabled: !!number && !loading && (!!token || !!customer),
     retry: false,
     refetchInterval: (q) => (q.state.data?.status === 'pending_payment' && !cancelled && polls < 10 ? 3000 : false),

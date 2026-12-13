@@ -261,7 +261,6 @@
   "ادفع": "Pay",
   "الأسعار معروضة بعملة": "Prices are shown in",
   "للتوضيح، ويتم الدفع بالدينار الكويتي. التوصيل حالياً داخل الكويت.": "for reference; payment is in Kuwaiti dinars. Delivery is currently within Kuwait only.",
-  "دفع آمن عبر UPayments": "Secure payment by UPayments",
   "بإتمام الطلب أنت توافق على": "By placing the order you agree to the",
   "تم استلام طلبك": "Order received",
   "نتيجة الدفع": "Payment result",
@@ -405,7 +404,6 @@
   "يمكنك إلغاء الطلب من حسابك قبل إتمام الدفع، أو بالتواصل معنا قبل شحنه.": "You can cancel an order from your account before paying, or by contacting us before it ships.",
   "الأسعار المعروضة بالدينار الكويتي وتشمل جميع الرسوم عدا التوصيل.": "Prices are in Kuwaiti dinars and include all fees except delivery.",
   "يُعد الطلب مؤكداً بعد نجاح عملية الدفع الإلكتروني. نحتفظ بالحق في إلغاء الطلب وإعادة المبلغ كاملاً إذا تعذر توفير الكتاب.": "An order is confirmed once the online payment succeeds. We may cancel an order and refund it in full if we can't supply the book.",
-  "الدفع يتم عبر بوابة UPayments الآمنة، ولا نحتفظ ببيانات بطاقتك.": "Payment goes through the secure UPayments gateway; we don't keep your card details.",
   "نستخدم اسمك وبريدك ورقم جوالك وعنوانك فقط لتوصيل طلباتك والتواصل معك بشأنها.": "We use your name, email, mobile and address only to deliver your orders and contact you about them.",
   "لا نبيع بياناتك ولا نشاركها مع أي طرف ثالث سوى شركة التوصيل وبوابة الدفع بالقدر اللازم لإتمام طلبك.": "We don't sell your data or share it with anyone except the delivery company and payment gateway, as far as needed for your order.",
   "يمكنك طلب حذف حسابك وبياناتك في أي وقت عبر صفحة تواصل معنا.": "You can ask us to delete your account and data at any time from the contact page.",
@@ -590,5 +588,6 @@
   "الشروط وسياسة الإرجاع": "terms and return policy",
   "سنُعلمك فور توفّر {0} أو صدور «{1}».": "We'll let you know when {0} are back or when “{1}” comes out.",
   "{0} متوفرة الآن": "{0} available now",
-  "اختر المحافظة أولاً": "Choose a governorate first"
+  "اختر المحافظة أولاً": "Choose a governorate first",
+  "الدفع يتم عبر بوابة Tap الآمنة، ولا نحتفظ ببيانات بطاقتك.": "Payment goes through the secure Tap gateway; we don't keep your card details."
 }
