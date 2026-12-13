@@ -5,7 +5,7 @@ import { ApiError, api } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { Icon, WhatsAppIcon } from '../components/icons';
 import { Button, useTitle } from '../components/ui';
-import { CONTACT_EMAIL, useSettings, whatsappLink } from '../lib/queries';
+import { CONTACT_EMAIL, useSettings, whatsappLink, whatsappNumber } from '../lib/queries';
 import { t } from '../i18n';
 
 const MAX = 1000;
@@ -40,7 +40,7 @@ export function Contact() {
     mutationFn: () => api('/contact', { body: { type, name, message, email: isEmail ? reach : null, phone: !isEmail && reach ? reach : null } }),
   });
   const errs = m.error instanceof ApiError ? m.error.fieldErrors() : {};
-  const wa = whatsappLink(settings.data?.whatsapp_number, t('مرحباً دار وجد'));
+  const wa = whatsappLink(whatsappNumber(settings.data), t('مرحباً دار وجد'));
   const ig = settings.data?.instagram_url;
   const igHandle = ig ? '@' + ig.replace(/\/+$/, '').split('/').pop() : '';
 
@@ -61,7 +61,7 @@ export function Contact() {
         {wa && (
           <div className="channel primary">
             <span className="badge-fast">{t('الأسرع')}</span>
-            <div className="hd"><span className="ic" style={{ background: '#e7f8ee', color: '#25d366' }}><WhatsAppIcon size={22} /></span><div><b>{t('واتساب')}</b><div className="val num">{settings.data?.whatsapp_number}</div></div></div>
+            <div className="hd"><span className="ic" style={{ background: '#e7f8ee', color: '#25d366' }}><WhatsAppIcon size={22} /></span><div><b>{t('واتساب')}</b><div className="val num">{whatsappNumber(settings.data)}</div></div></div>
             <p>{t('نرد عادة خلال دقائق في أوقات العمل.')}</p>
             <a className="btn btn-primary" href={wa} target="_blank" rel="noreferrer">{t('ابدأ محادثة')}</a>
           </div>

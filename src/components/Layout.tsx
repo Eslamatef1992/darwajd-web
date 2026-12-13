@@ -8,7 +8,7 @@ import type { AuthorSummary, Book } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { useCart } from '../cart/CartContext';
 import { kwd, toFils } from '../lib/format';
-import { useCategories, useDebounced, useSettings, whatsappLink } from '../lib/queries';
+import { useCategories, useDebounced, useSettings, whatsappLink, whatsappNumber } from '../lib/queries';
 import { useQuote } from '../cart/useQuote';
 import { BookCover, Cover3D, QtyStepper } from './books';
 import { Icon, LogoMark, WhatsAppIcon } from './icons';
@@ -252,7 +252,7 @@ function Footer() {
   const cats = useCategories();
   const { customer } = useAuth();
   const s = settings.data;
-  const wa = whatsappLink(s?.whatsapp_number);
+  const wa = whatsappLink(whatsappNumber(s));
   return (
     <footer className="footer">
       <div className="container">
@@ -276,7 +276,7 @@ function Footer() {
           <div>
             <h4>{t('تواصل معنا')}</h4>
             <ul>
-              {s?.whatsapp_number && <li><a href={wa ?? '#'} target="_blank" rel="noreferrer" className="num" dir="ltr">{s.whatsapp_number.replace(/^\+?965(\d{4})(\d{4})$/, "+965 $1 $2")}</a></li>}
+              <li><a href={wa ?? '#'} target="_blank" rel="noreferrer" className="num" dir="ltr">{whatsappNumber(s).replace(/^\+?965(\d{4})(\d{4})$/, "+965 $1 $2")}</a></li>
               <li><a href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</a></li>
               <li>{t('الكويت')}</li>
             </ul>
@@ -294,7 +294,7 @@ function Footer() {
 export function Layout() {
   const settings = useSettings();
   const location = useLocation();
-  const wa = whatsappLink(settings.data?.whatsapp_number, t('مرحباً دار وجد'));
+  const wa = whatsappLink(whatsappNumber(settings.data), t('مرحباً دار وجد'));
   useEffect(() => {
     if (!location.hash) window.scrollTo(0, 0);
   }, [location.pathname, location.hash]);

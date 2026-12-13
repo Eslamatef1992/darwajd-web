@@ -37,3 +37,6 @@ export function useDebounced<T>(value: T, ms = 250): T {
 
 /** Public mailbox (from the design). */
 export const CONTACT_EMAIL = 'info@wajd.com.kw';
+/** Number from the design footer, used until a WhatsApp number is saved in admin Settings. */
+export const DEFAULT_WHATSAPP = '+96522123456';
+export const whatsappNumber = (s?: { whatsapp_number?: string } | null) => s?.whatsapp_number?.trim() || DEFAULT_WHATSAPP;
