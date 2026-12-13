@@ -10,6 +10,7 @@ import { bookDiscount, booksCount } from '../lib/format';
 import { useCategories } from '../lib/queries';
 import { defaultBanner, sampleShelf } from '../lib/sampleHome';
 import { Icon } from '../components/icons';
+import { Dropdown } from '../components/Dropdown';
 import { t, loc } from '../i18n';
 
 const PAGE_SIZE = 8;
@@ -59,14 +60,14 @@ function Banner({ eyebrow, title, sub, bg, light, latin, art, full, chip }: { ey
 function SelectPill({ label, value, options, onChange, icon }: { label: string; value: string; options: { id: string; label: string }[]; onChange: (v: string) => void; icon?: 'user' }) {
   const current = options.find((o) => o.id === value);
   return (
-    <label className="select-pill">
-      {icon && <Icon name={icon} size={16} />}
-      {icon && !value ? <span>{label}</span> : <span>{label}: {current?.label ?? t('الكل')}</span>}
-      <Icon name="chevronDown" size={14} />
-      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
-        {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-      </select>
-    </label>
+    <Dropdown className="select-pill" ariaLabel={label} value={value} onChange={onChange} options={options.map((o) => ({ value: o.id, label: o.label }))}
+      trigger={() => (
+        <>
+          {icon && <Icon name={icon} size={16} />}
+          {icon && !value ? <span>{label}</span> : <span>{label}: {current?.label ?? t('الكل')}</span>}
+          <Icon name="chevronDown" size={14} />
+        </>
+      )} />
   );
 }
 

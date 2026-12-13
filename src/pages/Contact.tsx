@@ -8,6 +8,7 @@ import { Button, Crumbs, useTitle } from '../components/ui';
 import { CONTACT_EMAIL, useSettings, whatsappLink, whatsappNumber } from '../lib/queries';
 import { countries, type CountryCode } from '../lib/region';
 import { Flag } from '../components/HeaderMenus';
+import { Dropdown } from '../components/Dropdown';
 import { isEn, t } from '../i18n';
 
 const MAX = 1000;
@@ -138,13 +139,9 @@ export function Contact() {
                 <div className="field"><span className="label">{t('رقم الهاتف')}</span>
                   <div className="phone-line">
                     <input className="input line-input" dir="ltr" inputMode="tel" placeholder={t('مثلاً 0000 9000')} aria-label={t('رقم الهاتف')} value={phone} onChange={(e) => setPhone(e.target.value)} />
-                    <label className="dial">
-                      <Flag code={dial} />
-                      <span className="num" dir="ltr">{dialCodes[dial]}</span><Icon name="chevronDown" size={12} />
-                      <select aria-label={t('رمز الدولة')} value={dial} onChange={(e) => setDial(e.target.value as CountryCode)}>
-                        {countries.map((c) => <option key={c.code} value={c.code}>{isEn ? c.nameEn : c.name} {dialCodes[c.code]}</option>)}
-                      </select>
-                    </label>
+                    <Dropdown className="dial" ariaLabel={t('رمز الدولة')} value={dial} onChange={(v) => setDial(v as CountryCode)}
+                      options={countries.map((c) => ({ value: c.code, label: isEn ? c.nameEn : c.name, hint: dialCodes[c.code], icon: <Flag code={c.code} /> }))}
+                      trigger={() => <><Flag code={dial} /><span className="num" dir="ltr">{dialCodes[dial]}</span><Icon name="chevronDown" size={12} /></>} />
                   </div>
                   {errs.phone && <span className="error">{errs.phone}</span>}
                 </div>

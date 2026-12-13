@@ -1,7 +1,8 @@
 import type { AddressInput } from '../api/types';
 import { useSettings } from '../lib/queries';
-import { Field, Input, Select } from './ui';
+import { Field, Input } from './ui';
 import { isEn, t } from '../i18n';
+import { Dropdown } from './Dropdown';
 import { kuwaitGovernorates } from '../lib/kuwait';
 
 export const emptyAddress: AddressInput = { label: '', governorate: '', area: '', block: '', street: '', avenue: '', house: '', floor: '', flat: '', notes: '' };
@@ -23,24 +24,20 @@ export function AddressFields({ value, onChange, errors = {}, prefix = '' }: { v
   // A saved address whose area is not on the list still shows it.
   const keepArea = value.area && !areas.some(([a]) => a === value.area);
   const set = (k: keyof AddressInput) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => onChange({ ...value, [k]: e.target.value });
-  const setGov = (e: React.ChangeEvent<HTMLSelectElement>) => onChange({ ...value, governorate: e.target.value, area: '' });
+  const setGov = (v: string) => onChange({ ...value, governorate: v, area: v === value.governorate ? value.area : '' });
   const err = (k: string) => errors[`${prefix}${k}`];
   return (
     <div className="stack">
       <div className="grid-2">
         <Field label={t('المحافظة')} error={err('governorate')} htmlFor="a-gov">
-          <Select id="a-gov" required value={value.governorate} onChange={setGov}>
-            <option value="">{t('اختر المحافظة')}</option>
-            {govs.map((g) => <option key={g.name} value={g.name}>{g.label}</option>)}
-          </Select>
+          <Dropdown id="a-gov" required invalid={!!err('governorate')} value={value.governorate} onChange={setGov} placeholder={t('اختر المحافظة')} ariaLabel={t('المحافظة')}
+            options={govs.map((g) => ({ value: g.name, label: g.label }))} />
         </Field>
         <Field label={t('المنطقة')} error={err('area')} htmlFor="a-area">
           {areas.length > 0 || !value.governorate ? (
-            <Select id="a-area" required value={value.area} onChange={set('area')} disabled={!value.governorate}>
-              <option value="">{value.governorate ? t('اختر المنطقة') : t('اختر المحافظة أولاً')}</option>
-              {keepArea && <option value={value.area}>{value.area}</option>}
-              {areas.map(([ar, en]) => <option key={ar} value={ar}>{isEn ? en : ar}</option>)}
-            </Select>
+            <Dropdown id="a-area" required invalid={!!err('area')} value={value.area} onChange={(v) => onChange({ ...value, area: v })} disabled={!value.governorate}
+              placeholder={value.governorate ? t('اختر المنطقة') : t('اختر المحافظة أولاً')} ariaLabel={t('المنطقة')}
+              options={[...(keepArea ? [{ value: value.area, label: value.area }] : []), ...areas.map(([ar, en]) => ({ value: ar, label: isEn ? en : ar }))]} />
           ) : <Input id="a-area" required value={value.area} onChange={set('area')} invalid={!!err('area')} />}
         </Field>
       </div>

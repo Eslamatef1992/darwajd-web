@@ -13,6 +13,7 @@ import { useQuote } from '../cart/useQuote';
 import { BookCover, Cover3D, QtyStepper } from './books';
 import { Icon, LogoMark, WhatsAppIcon } from './icons';
 import { Button } from './ui';
+import { Dropdown } from './Dropdown';
 import { t, loc } from '../i18n';
 
 export function Logo() {
@@ -66,11 +67,8 @@ function SearchBox({ open, onDone }: { open: boolean; onDone: () => void }) {
         onFocus={() => setFocus(true)}
         onBlur={() => setTimeout(() => setFocus(false), 150)}
       />
-      <select className="scope" aria-label={t('نطاق البحث')} value={scope} onChange={(e) => setScope(e.target.value as typeof scope)}>
-        <option value="all">{t('الكل')}</option>
-        <option value="books">{t('الكتب')}</option>
-        <option value="authors">{t('الكتّاب')}</option>
-      </select>
+      <Dropdown className="scope" align="end" ariaLabel={t('نطاق البحث')} value={scope} onChange={(v) => setScope(v as typeof scope)}
+        options={[{ value: 'all', label: t('الكل') }, { value: 'books', label: t('الكتب') }, { value: 'authors', label: t('الكتّاب') }]} />
       {show && (
         <div className="suggest">
           {s.books.length > 0 && <h4>{t('كتب')}</h4>}
