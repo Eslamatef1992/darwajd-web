@@ -591,5 +591,9 @@
   "يُحدد حسب المنطقة": "Depends on area",
   "الإجمالي قبل التوصيل": "Total before delivery",
   "آراء القرّاء تساعد غيرهم يختارون. سجّل دخولك واكتب رأيك في أي كتاب، وإن كنت اشتريته من وجد تحصل على خصم 5% على طلبك القادم.": "Readers' reviews help others choose. Sign in to review any book, and if you bought it from Wajd you get 5% off your next order.",
-  "اكتب رأيك في أي كتاب. وإن كنت اشتريته من وجد، تحصل على خصم 5% على طلبك القادم.": "Review any book. If you bought it from Wajd, you get 5% off your next order."
+  "اكتب رأيك في أي كتاب. وإن كنت اشتريته من وجد، تحصل على خصم 5% على طلبك القادم.": "Review any book. If you bought it from Wajd, you get 5% off your next order.",
+  "خصم {0}": "{0} off",
+  "أضف {0} لتحصل على خصم {1}": "Add {0} more to get {1} off",
+  "أضف {0} لاستخدام هذا الكوبون": "Add {0} more to use this coupon",
+  "خصم {0} عند {1}": "{0} off from {1}"
 }
