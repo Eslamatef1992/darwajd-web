@@ -143,7 +143,7 @@ export function Checkout() {
                 <div className="stack">
                   <Field label={t('الاسم الكامل')} error={errs['customer.name']} htmlFor="c-name"><Input id="c-name" required autoComplete="name" value={contact.name} onChange={setC('name')} invalid={!!errs['customer.name']} /></Field>
                   <div className="grid-2">
-                    <Field label={t('رقم الجوال')} hint={t('8 أرقام، مثال 99123456')} error={errs['customer.phone']} htmlFor="c-phone">
+                    <Field label={t('رقم الهاتف')} hint={t('8 أرقام، مثال 99123456')} error={errs['customer.phone']} htmlFor="c-phone">
                       <Input id="c-phone" required ltr type="tel" inputMode="tel" autoComplete="tel-national" placeholder="+965" value={contact.phone} onChange={setC('phone')} invalid={!!errs['customer.phone']} />
                     </Field>
                     <Field label={t('البريد الإلكتروني')} hint={t('نرسل إليه تأكيد الطلب')} error={errs['customer.email']} htmlFor="c-email">

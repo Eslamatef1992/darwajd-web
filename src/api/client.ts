@@ -91,7 +91,7 @@ const errorText: Record<string, string> = {
 
 /** Field messages come from the API in English; show the common ones in Arabic. */
 function fieldText(m: string): string {
-  if (/kuwait mobile/i.test(m)) return t('أدخل رقم جوال كويتي من 8 أرقام');
+  if (/kuwait mobile/i.test(m)) return t('أدخل رقم هاتف كويتي من 8 أرقام');
   if (/email/i.test(m)) return t('أدخل بريداً إلكترونياً صحيحاً');
   if (/at least 8|>=8/i.test(m)) return t('كلمة المرور 8 أحرف على الأقل');
   if (/required|expected string/i.test(m)) return t('هذا الحقل مطلوب');

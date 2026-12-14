@@ -75,7 +75,7 @@ export function Register() {
         <form className="stack" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
           <Field label={t('الاسم')} error={errs.name} htmlFor="r-name"><Input id="r-name" required autoComplete="name" value={f.name} onChange={set('name')} invalid={!!errs.name} /></Field>
           <Field label={t('البريد الإلكتروني')} error={errs.email} htmlFor="r-email"><Input id="r-email" type="email" ltr required autoComplete="email" value={f.email} onChange={set('email')} invalid={!!errs.email} /></Field>
-          <Field label={t('رقم الجوال (اختياري)')} error={errs.phone} htmlFor="r-phone"><Input id="r-phone" type="tel" ltr autoComplete="tel-national" placeholder="99123456" value={f.phone} onChange={set('phone')} invalid={!!errs.phone} /></Field>
+          <Field label={t('رقم الهاتف (اختياري)')} error={errs.phone} htmlFor="r-phone"><Input id="r-phone" type="tel" ltr autoComplete="tel-national" placeholder="99123456" value={f.phone} onChange={set('phone')} invalid={!!errs.phone} /></Field>
           <Field label={t('كلمة المرور')} hint={t('8 أحرف على الأقل')} error={errs.password} htmlFor="r-pw"><Input id="r-pw" type="password" required minLength={8} autoComplete="new-password" value={f.password} onChange={set('password')} invalid={!!errs.password} /></Field>
           {m.error && !Object.keys(errs).length && <div className="alert alert-error">{m.error.message}</div>}
           <Button type="submit" size="lg" block loading={m.isPending}>{t('إنشاء الحساب')}</Button>

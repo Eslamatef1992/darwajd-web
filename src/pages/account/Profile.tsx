@@ -23,7 +23,7 @@ export function Profile() {
       <h3>{t('الملف الشخصي')}</h3>
       <Field label={t('الاسم')} error={errs.name} htmlFor="p-name"><Input id="p-name" required value={name} onChange={(e) => setName(e.target.value)} /></Field>
       <Field label={t('البريد الإلكتروني')} hint={t('لتغيير البريد تواصل معنا')} htmlFor="p-email"><Input id="p-email" ltr value={customer?.email ?? ''} disabled /></Field>
-      <Field label={t('رقم الجوال')} error={errs.phone} htmlFor="p-phone"><Input id="p-phone" ltr type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="99123456" invalid={!!errs.phone} /></Field>
+      <Field label={t('رقم الهاتف')} error={errs.phone} htmlFor="p-phone"><Input id="p-phone" ltr type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="99123456" invalid={!!errs.phone} /></Field>
       {m.error && !Object.keys(errs).length && <div className="alert alert-error">{m.error.message}</div>}
       <div><Button type="submit" loading={m.isPending}>{t('حفظ التغييرات')}</Button></div>
     </form>
