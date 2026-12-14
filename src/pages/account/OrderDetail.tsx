@@ -40,7 +40,7 @@ export function Invoice({ order: o }: { order: Order }) {
     <div className="invoice">
       <div className="invoice-head">
         <div className="row" style={{ color: 'var(--blue-600)' }}>
-          <span style={{ width: 44, height: 44, display: 'block' }}><LogoMark /></span>
+          <span style={{ width: 44, height: 44, display: 'block' }}><LogoMark tone="ink" /></span>
           <div><b style={{ fontFamily: 'var(--font-display)', fontSize: 28 }}>{t('دار وجد')}</b><div className="small muted">{t('فاتورة')}</div></div>
         </div>
         <div style={{ textAlign: 'left' }} className="small">

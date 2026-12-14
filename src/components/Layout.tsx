@@ -16,10 +16,10 @@ import { Button } from './ui';
 import { Dropdown } from './Dropdown';
 import { t, loc } from '../i18n';
 
-export function Logo() {
+export function Logo({ tone = 'cream' }: { tone?: 'cream' | 'ink' }) {
   return (
     <Link to="/" className="logo" aria-label={t('دار وجد، الصفحة الرئيسية')}>
-      <LogoMark />
+      <LogoMark tone={tone} />
     </Link>
   );
 }
@@ -115,7 +115,7 @@ function Header({ dark }: { dark: boolean }) {
         <button type="button" className="circle-btn menu-toggle" aria-label={t('القائمة')} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
           <Icon name={menu ? 'close' : 'menu'} />
         </button>
-        <Logo />
+        <Logo tone={dark ? 'cream' : 'ink'} />
         <SearchBox open={search} onDone={() => setSearch(false)} />
         <div className="hdr-actions">
           <button type="button" className="circle-btn search-toggle" aria-label={t('بحث')} onClick={() => setSearch((s) => !s)}><Icon name="search" size={20} /></button>
@@ -320,7 +320,7 @@ export function CheckoutLayout() {
     <>
       <header className="checkout-head">
         <div className="container">
-          <Logo />
+          <Logo tone="ink" />
           <span className="secure-pill"><Icon name="lock" size={16} /> {t('دفع آمن ومشفّر')}</span>
           <Link to="/cart" className="back">{t('العودة إلى السلة')} <Icon name="arrow" size={16} /></Link>
         </div>

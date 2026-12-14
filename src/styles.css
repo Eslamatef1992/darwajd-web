@@ -60,7 +60,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; color-scheme: only light; }
 body {
   margin: 0;
   font-family: var(--font-ui);
@@ -318,7 +318,7 @@ main { min-height: 60vh; }
 
 /* ---------- Logo (the WAJD mark is used as a mask so it can be cream on navy or ink on white) ---------- */
 .logo { display: inline-flex; align-items: center; text-decoration: none !important; flex: none; }
-.logo-mark { display: block; width: 44px; height: 61px; background: currentColor; -webkit-mask: url(/logo-wajd.png) center / contain no-repeat; mask: url(/logo-wajd.png) center / contain no-repeat; }
+.logo-mark { display: block; width: 44px; height: 61px; object-fit: contain; }
 .logo-mark.lg { width: 80px; height: 110px; }
 
 /* ---------- Header ---------- */

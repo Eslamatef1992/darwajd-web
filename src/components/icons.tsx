@@ -54,6 +54,10 @@ export function WhatsAppIcon({ size = 28 }: { size?: number }) {
 }
 
 /** The WAJD logo (public/logo-wajd.png), drawn in the current text colour. */
-export function LogoMark({ large }: { large?: boolean }) {
-  return <span className={`logo-mark ${large ? 'lg' : ''}`} role="img" aria-label={t('دار وجد للنشر والتوزيع')} />;
+/**
+ * The logo as a pre-coloured image, not a CSS mask: phones in dark mode (Chrome/Samsung "dark web pages")
+ * repaint background colours, which turned the masked cream logo almost black. Images are left alone.
+ */
+export function LogoMark({ large, tone = 'cream' }: { large?: boolean; tone?: 'cream' | 'ink' }) {
+  return <img className={`logo-mark ${large ? 'lg' : ''}`} src={`/logo-wajd-${tone}.png`} alt={t('دار وجد للنشر والتوزيع')} />;
 }
