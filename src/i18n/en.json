@@ -592,5 +592,9 @@
   "الدفع يتم عبر بوابة Tap الآمنة، ولا نحتفظ ببيانات بطاقتك.": "Payment goes through the secure Tap gateway; we don't keep your card details.",
   "تختلف رسوم التوصيل حسب المنطقة وتظهر عند اختيار العنوان في صفحة الدفع": "Delivery fees depend on the area and are shown when you choose your address at checkout",
   "يُحدد حسب المنطقة": "Depends on area",
-  "الإجمالي قبل التوصيل": "Total before delivery"
+  "الإجمالي قبل التوصيل": "Total before delivery",
+  "خصم {0}": "{0} off",
+  "أضف {0} لتحصل على خصم {1}": "Add {0} more to get {1} off",
+  "أضف {0} لاستخدام هذا الكوبون": "Add {0} more to use this coupon",
+  "خصم {0} عند {1}": "{0} off from {1}"
 }

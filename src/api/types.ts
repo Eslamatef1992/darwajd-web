@@ -148,7 +148,11 @@ export interface Quote {
   delivery_fee: string;
   free_shipping_threshold: string;
   total: string;
-  coupon: { code: string; valid: boolean; reason?: string } | null;
+  coupon: {
+    code: string; valid: boolean; reason?: string; min_order?: string; type?: 'percent' | 'fixed';
+    /** Spend tiers of a tiered coupon; `tier` is the one the cart reached, `next_tier` the next one up. */
+    tiers?: CouponTier[]; tier?: CouponTier | null; next_tier?: (CouponTier & { remaining: string }) | null;
+  } | null;
 }
 
 export interface Customer {
@@ -221,3 +225,5 @@ export interface AuthorSummary {
   photo_url: string | null;
   book_count?: number;
 }
+
+export interface CouponTier { min_order: string; value: string }

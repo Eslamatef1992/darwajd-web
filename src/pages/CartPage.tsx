@@ -19,6 +19,9 @@ export const couponReason: Record<string, string> = {
   min_order: t('قيمة الطلب أقل من الحد الأدنى لهذا الكوبون'),
 };
 
+/** A coupon amount: "5%" or a price. Isolated so the % stays beside its number in Arabic. */
+const off = (type: 'percent' | 'fixed' | undefined, v: string) => `\u2068${type === 'fixed' ? kwd(v) : `${Number(v)}%`}\u2069`;
+
 export function CouponBox() {
   const { coupon, setCoupon } = useCart();
   const quote = useQuote();
@@ -26,19 +29,28 @@ export function CouponBox() {
   const c = quote.data?.coupon;
   if (coupon && c?.valid) {
     return (
-      <div className="alert alert-success row">
-        <span>{t('كوبون')} <b className="num">{c.code}</b> {t('مُطبّق')}</span><span className="spacer" />
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setCoupon(''); setCode(''); }}>{t('إزالة')}</button>
+      <div>
+        <div className="alert alert-success row">
+          <span>{t('كوبون')} <b className="num">{c.code}</b> {t('مُطبّق')}{c.tier && <> · {t('خصم {0}', off(c.type, c.tier.value))}</>}</span><span className="spacer" />
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setCoupon(''); setCode(''); }}>{t('إزالة')}</button>
+        </div>
+        {c.next_tier && <div className="small" style={{ color: 'var(--green-dark)', marginTop: 4 }}>{t('أضف {0} لتحصل على خصم {1}', kwd(c.next_tier.remaining), off(c.type, c.next_tier.value))}</div>}
       </div>
     );
   }
+  const short = c && !c.valid && c.reason === 'min_order' && c.min_order && quote.data ? toFils(c.min_order) - toFils(quote.data.subtotal) : 0;
   return (
     <form onSubmit={(e) => { e.preventDefault(); setCoupon(code.trim()); }}>
       <div className="row">
         <Input placeholder={t('كود الخصم')} aria-label={t('كود الخصم')} ltr value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
         <Button type="submit" variant="outline" disabled={!code.trim()} loading={quote.isFetching && !!coupon && coupon === code}>{t('تطبيق')}</Button>
       </div>
-      {coupon && c && !c.valid && <div className="small" style={{ color: 'var(--red-dark)', marginTop: 4 }}>{couponReason[c.reason ?? 'invalid'] ?? couponReason.invalid}</div>}
+      {coupon && c && !c.valid && (
+        <div className="small" style={{ color: 'var(--red-dark)', marginTop: 4 }}>
+          {short > 0 ? t('أضف {0} لاستخدام هذا الكوبون', kwd(fromFils(short))) : couponReason[c.reason ?? 'invalid'] ?? couponReason.invalid}
+          {c.tiers && c.tiers.length > 0 && <div className="muted">{c.tiers.map((x) => t('خصم {0} عند {1}', off(c.type, x.value), kwd(x.min_order))).join(' · ')}</div>}
+        </div>
+      )}
     </form>
   );
 }
