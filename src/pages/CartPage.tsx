@@ -17,6 +17,8 @@ export const couponReason: Record<string, string> = {
   not_started: t('الكوبون لم يبدأ بعد'),
   used_up: t('تم استخدام هذا الكوبون بالكامل'),
   min_order: t('قيمة الطلب أقل من الحد الأدنى لهذا الكوبون'),
+  login_required: t('هذا الكوبون للعملاء الجدد. سجّل الدخول أو أنشئ حساباً لاستخدامه.'),
+  not_new_customer: t('هذا الكوبون لأول طلب فقط'),
 };
 
 /** A coupon amount: "5%" or a price. Isolated so the % stays beside its number in Arabic. */
@@ -48,6 +50,7 @@ export function CouponBox() {
       {coupon && c && !c.valid && (
         <div className="small" style={{ color: 'var(--red-dark)', marginTop: 4 }}>
           {short > 0 ? t('أضف {0} لاستخدام هذا الكوبون', kwd(fromFils(short))) : couponReason[c.reason ?? 'invalid'] ?? couponReason.invalid}
+          {c.reason === 'login_required' && <> <Link to={`/login?next=${encodeURIComponent(location.pathname)}`} style={{ textDecoration: 'underline' }}>{t('تسجيل الدخول')}</Link> · <Link to={`/register?next=${encodeURIComponent(location.pathname)}`} style={{ textDecoration: 'underline' }}>{t('إنشاء حساب')}</Link></>}
           {c.tiers && c.tiers.length > 0 && <div className="muted">{c.tiers.map((x) => t('خصم {0} عند {1}', off(c.type, x.value), kwd(x.min_order))).join(' · ')}</div>}
         </div>
       )}

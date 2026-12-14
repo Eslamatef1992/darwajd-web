@@ -595,5 +595,7 @@
   "خصم {0}": "{0} off",
   "أضف {0} لتحصل على خصم {1}": "Add {0} more to get {1} off",
   "أضف {0} لاستخدام هذا الكوبون": "Add {0} more to use this coupon",
-  "خصم {0} عند {1}": "{0} off from {1}"
+  "خصم {0} عند {1}": "{0} off from {1}",
+  "هذا الكوبون للعملاء الجدد. سجّل الدخول أو أنشئ حساباً لاستخدامه.": "This coupon is for new customers. Sign in or create an account to use it.",
+  "هذا الكوبون لأول طلب فقط": "This coupon is for a first order only"
 }
