@@ -168,9 +168,8 @@ function PageReader({ pages, start, title, onClose }: { pages: string[]; start: 
   );
 }
 
-/** Dark panel: the cover (or a sample page) under a spotlight, page count / edition, and thumbnails. */
-function MediaPanel({ book, pages, onRead }: { book: BookDetail; pages: string[]; onRead: (i: number) => void }) {
-  const [view, setView] = useState(-1); // -1 = cover, else sample page index
+/** Dark panel: the cover under a spotlight, with page count and edition. Sample pages open only from "اقرأ أول صفحة". */
+function MediaPanel({ book }: { book: BookDetail }) {
   const title = loc(book.title_ar, book.title_en);
   const edition = [book.edition ? t('الطبعة {0}', book.edition) : '', book.published_year ? String(book.published_year) : ''].filter(Boolean).join(' · ');
   return (
@@ -182,22 +181,8 @@ function MediaPanel({ book, pages, onRead }: { book: BookDetail; pages: string[]
         </div>
       )}
       <div className="bk-stage">
-        {view < 0
-          ? <Cover3D src={book.cover_url} title={title} author={loc(book.author_name, book.author_name_en)} shelf={book.shelf_color} />
-          : <button type="button" className="bk-page" onClick={() => onRead(view)} aria-label={t('اقرأ الصفحة بحجم كامل')}><img src={pages[view]} alt={t('صفحة {0} من {1}', view + 1, title)} /></button>}
+        <Cover3D src={book.cover_url} title={title} author={loc(book.author_name, book.author_name_en)} shelf={book.shelf_color} />
       </div>
-      {pages.length > 0 && (
-        <div className="bk-thumbs" role="tablist" aria-label={t('صور الكتاب')}>
-          {pages.map((src, i) => (
-            <button type="button" key={src} role="tab" aria-selected={view === i} className={view === i ? 'on' : ''} onClick={() => setView(i)} aria-label={t('صفحة {0}', i + 1)}>
-              <img src={src} alt="" /><span className="tb-ico"><Icon name="file" size={18} /></span>
-            </button>
-          ))}
-          <button type="button" role="tab" aria-selected={view < 0} className={view < 0 ? 'on' : ''} onClick={() => setView(-1)} aria-label={t('الغلاف')}>
-            {book.cover_url ? <img src={book.cover_url} alt="" /> : <Icon name="book" size={18} />}
-          </button>
-        </div>
-      )}
     </div>
   );
 }
@@ -292,6 +277,7 @@ export function BookPage() {
             {b.author_name && <div className="by">{t('بقلم')} {b.author_slug ? <Link to={`/authors/${b.author_slug}`}>{authorName}</Link> : authorName}</div>}
             {b.review_count > 0 && <a href="#reviews" className="bk-rating"><StarRow value={b.rating ?? 0} size={16} /> <span className="num">{t('{0} · {1} رأي', (b.rating ?? 0).toFixed(1), nf.format(b.review_count))}</span></a>}
             {paragraphs[0] && <p className="bk-lead">{paragraphs[0]}</p>}
+            {pages.length > 0 && <button type="button" className="btn btn-cream bk-read" onClick={() => setReading(0)}><Icon name="file" size={18} /> {t('اقرأ أول صفحة')}</button>}
             <hr />
             <div className="bk-price"><Price book={b} large /></div>
             {b.stock_status !== 'in' && <StockStatusLabel status={b.stock_status} />}
@@ -318,7 +304,7 @@ export function BookPage() {
               <li><span className="ico"><Icon name="lock" size={20} /></span><div><b>{t('طرق الدفع')}</b><PayIconsRow /></div></li>
             </ul>
           </div>
-          <MediaPanel book={b} pages={pages} onRead={setReading} />
+          <MediaPanel book={b} />
         </div>
       </div>
 

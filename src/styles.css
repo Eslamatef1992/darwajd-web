@@ -1244,3 +1244,5 @@ html, body { overflow-x: hidden; }
   .bk-related .round-arrow { display: none; }
   .bk-related .sec-head { align-items: flex-start; }
 }
+.bk-read { display: inline-flex; align-items: center; gap: 10px; height: 48px; border-radius: 12px; padding: 0 26px; font-size: 16px; margin-top: 20px; }
+.bk-media { justify-content: center; padding-bottom: 76px; }
