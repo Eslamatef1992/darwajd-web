@@ -6,7 +6,7 @@ import type { Author, AuthorSummary, Book } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { BookGrid } from '../components/books';
 import { Icon } from '../components/icons';
-import { Initial, LoginToReview, ReviewCard, ReviewModal, UpcomingCard, useFollow } from '../components/social';
+import { Initial, LoginToReview, ReviewCard, ReviewModal, UpcomingCard, reviewThanks, useFollow, useReviewReward } from '../components/social';
 import { Crumbs, Empty, ErrorState, Input, Pagination, Spinner, useTitle, useToast } from '../components/ui';
 import { booksCount } from '../lib/format';
 import { useDebounced } from '../lib/queries';
@@ -20,6 +20,7 @@ export function AuthorPage() {
   const { slug = '' } = useParams();
   const { customer } = useAuth();
   const toast = useToast();
+  const reward = useReviewReward();
   const author = useQuery({ queryKey: ['author', slug], queryFn: () => api<Author>(`/authors/${slug}`) });
   const a = author.data;
   const name = a ? loc(a.name_ar, a.name_en) : '';
@@ -123,7 +124,7 @@ export function AuthorPage() {
               {a.review_count ? <span className="ar-score"><span className="star">★</span> <b className="num">{a.rating?.toFixed(1)}</b> · {t('من {0} رأي', nf.format(a.review_count))}</span> : null}
               <button type="button" className="btn btn-outline" onClick={() => setWriting(true)}><Icon name="star" size={18} /> {t('اكتب رأيك')}</button>
             </div>
-            <div className="reward-bar"><Icon name="star" size={18} /> {t('اكتب رأيك في أي كتاب. وإن كنت اشتريته من وجد، تحصل على خصم 5% على طلبك القادم.')} <span className="reward-pill">{t('خصم 5%')}</span></div>
+            <div className="reward-bar"><Icon name="star" size={18} /> {reward.bar} <span className="reward-pill">{reward.pill}</span></div>
             {a.reviews.length === 0
               ? <p className="muted">{t('لا توجد آراء بعد. كن أول من يكتب رأيه.')}</p>
               : (
@@ -145,7 +146,7 @@ export function AuthorPage() {
 
       {writing && (customer
         ? <ReviewModal books={a.books} subtitle={a.books.length === 1 ? `${isEn ? '' : 'عن '}«${loc(a.books[0].title_ar, a.books[0].title_en)}» — ${name}` : t('عن {0} {1}', kindPlural, name)} onClose={() => setWriting(false)}
-            onDone={(reward) => toast(reward ? t('شكراً! نُشر رأيك. كود خصمك 5%: {0}', reward.code) : t('شكراً! نُشر رأيك'))} />
+            onDone={(r) => toast(reviewThanks(r))} />
         : <LoginToReview onClose={() => setWriting(false)} />)}
       {follow.ui}
     </>

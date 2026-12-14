@@ -19,6 +19,8 @@ export const couponReason: Record<string, string> = {
   min_order: t('قيمة الطلب أقل من الحد الأدنى لهذا الكوبون'),
   login_required: t('هذا الكوبون للعملاء الجدد. سجّل الدخول أو أنشئ حساباً لاستخدامه.'),
   not_new_customer: t('هذا الكوبون لأول طلب فقط'),
+  reviewers_only: t('هذا الكوبون لمن وصله بالبريد بعد كتابة رأي'),
+  already_used: t('استخدمت هذا الكوبون من قبل'),
 };
 
 /** A coupon amount: "5%" or a price. Isolated so the % stays beside its number in Arabic. */

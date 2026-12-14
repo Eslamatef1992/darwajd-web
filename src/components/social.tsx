@@ -2,10 +2,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
-import type { Author, Book, Review } from '../api/types';
+import type { Author, Book, CouponOffer, Review, ReviewReward } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { isEn, loc, t } from '../i18n';
-import { timeAgo } from '../lib/format';
+import { kwd, timeAgo } from '../lib/format';
+import { useSettings } from '../lib/queries';
 import { Icon } from './icons';
 import { Button } from './ui';
 
@@ -71,15 +72,47 @@ function Dialog({ onClose, children, className = '', label }: { onClose: () => v
   );
 }
 
-/** Guests are asked to sign in before writing a review (the 5% reward needs an account). */
+/** "10%" or a price; for tiers, the top tier ("up to 10%"). Isolated so % stays by its number in Arabic. */
+function offerLabel(o: Pick<CouponOffer, 'type' | 'value' | 'tiers'>) {
+  const top = o.tiers?.length ? o.tiers[o.tiers.length - 1].value : o.value;
+  const v = `\u2068${o.type === 'fixed' ? kwd(top) : `${Number(top)}%`}\u2069`;
+  return o.tiers?.length ? t('حتى {0}', v) : v;
+}
+
+/** Wording for what a review earns: the admin's Reviewers coupon when one is running, else the built-in 5% for buyers. */
+export function useReviewReward() {
+  const offer = useSettings().data?.review_reward;
+  if (offer) {
+    const label = offerLabel(offer);
+    return {
+      bar: t('اكتب رأيك في أي كتاب واحصل على خصم {0} على طلبك القادم. يصلك الكود بالبريد.', label),
+      invite: t('آراء القرّاء تساعد غيرهم يختارون. سجّل دخولك واكتب رأيك في أي كتاب، ويصلك بالبريد كود خصم {0} على طلبك القادم.', label),
+      pill: t('خصم {0}', label),
+      pillNext: t('خصم {0} على طلبك القادم', label),
+    };
+  }
+  return {
+    bar: t('اكتب رأيك في أي كتاب. وإن كنت اشتريته من وجد، تحصل على خصم 5% على طلبك القادم.'),
+    invite: t('آراء القرّاء تساعد غيرهم يختارون. سجّل دخولك واكتب رأيك في أي كتاب، وإن كنت اشتريته من وجد تحصل على خصم 5% على طلبك القادم.'),
+    pill: t('خصم 5%'),
+    pillNext: t('خصم 5% على طلبك القادم'),
+  };
+}
+
+/** The thank-you toast after posting a review. */
+export const reviewThanks = (reward: ReviewReward | null) =>
+  reward ? t('شكراً! نُشر رأيك. كود خصمك {0}: {1}', offerLabel(reward), reward.code) : t('شكراً! نُشر رأيك');
+
+/** Guests are asked to sign in before writing a review (the reward needs an account). */
 export function LoginToReview({ onClose }: { onClose: () => void }) {
   const next = useLocation().pathname;
+  const reward = useReviewReward();
   return (
     <Dialog onClose={onClose} className="center-sheet" label={t('سجّل دخولك لتكتب رأيك')}>
       <span className="sheet-icon"><Icon name="star" size={22} /></span>
       <h3>{t('سجّل دخولك لتكتب رأيك')}</h3>
-      <p className="muted">{t('آراء القرّاء تساعد غيرهم يختارون. سجّل دخولك واكتب رأيك في أي كتاب، وإن كنت اشتريته من وجد تحصل على خصم 5% على طلبك القادم.')}</p>
-      <span className="reward-pill"><Icon name="star" size={12} /> {t('خصم 5% على طلبك القادم')}</span>
+      <p className="muted">{reward.invite}</p>
+      <span className="reward-pill"><Icon name="star" size={12} /> {reward.pillNext}</span>
       <Link to={`/login?next=${encodeURIComponent(next)}`} className="btn btn-primary btn-block">{t('تسجيل الدخول')}</Link>
       <Link to={`/register?next=${encodeURIComponent(next)}`} className="btn btn-outline btn-block">{t('إنشاء حساب جديد')}</Link>
     </Dialog>
@@ -89,7 +122,7 @@ export function LoginToReview({ onClose }: { onClose: () => void }) {
 const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
 /** "Write your review": pick the book (if several), stars, first name and at least 10 words. */
-export function ReviewModal({ books, subtitle, onClose, onDone }: { books: Book[]; subtitle: string; onClose: () => void; onDone?: (reward: { code: string } | null) => void }) {
+export function ReviewModal({ books, subtitle, onClose, onDone }: { books: Book[]; subtitle: string; onClose: () => void; onDone?: (reward: ReviewReward | null) => void }) {
   const { customer } = useAuth();
   const qc = useQueryClient();
   const [bookId, setBookId] = useState<number | null>(books.length === 1 ? books[0].id : null);
@@ -99,7 +132,7 @@ export function ReviewModal({ books, subtitle, onClose, onDone }: { books: Book[
   const book = books.find((b) => b.id === bookId);
   const ok = !!book && rating > 0 && name.trim().length > 0 && wordCount(body) >= 10;
   const m = useMutation({
-    mutationFn: () => api<Review & { reward: { code: string } | null }>(`/books/${book!.slug}/reviews`, { body: { rating, body, name } }),
+    mutationFn: () => api<Review & { reward: ReviewReward | null }>(`/books/${book!.slug}/reviews`, { body: { rating, body, name } }),
     onSuccess: (r) => {
       qc.invalidateQueries({ queryKey: ['reviews', book!.slug] });
       qc.invalidateQueries({ queryKey: ['book', book!.slug] });

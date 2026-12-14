@@ -8,7 +8,7 @@ import { useCart } from '../cart/CartContext';
 import { BookCover, BookShelf, Price, QtyStepper, Stars, StockStatusLabel } from '../components/books';
 import { Icon } from '../components/icons';
 import { Button, ErrorState, Input, Pagination, Spinner, useTitle, useToast } from '../components/ui';
-import { Initial, LoginToReview, ReviewCard, ReviewModal, StarRow, useFollow } from '../components/social';
+import { Initial, LoginToReview, ReviewCard, ReviewModal, StarRow, reviewThanks, useFollow, useReviewReward } from '../components/social';
 import { isEn, t, loc } from '../i18n';
 import { bookOnSale } from '../lib/format';
 
@@ -33,6 +33,7 @@ function NotifyMe({ slug }: { slug: string }) {
 }
 
 function Reviews({ book }: { book: BookDetail }) {
+  const reward = useReviewReward();
   const [page, setPage] = useState(1);
   const [writing, setWriting] = useState(false);
   const { customer } = useAuth();
@@ -50,7 +51,7 @@ function Reviews({ book }: { book: BookDetail }) {
       <div className="ar-head">
         <h2>{t('آراء القرّاء في {0}', quoted)}</h2>
       </div>
-      <div className="reward-bar"><Icon name="star" size={18} /> {t('اكتب رأيك في أي كتاب. وإن كنت اشتريته من وجد، تحصل على خصم 5% على طلبك القادم.')} <span className="reward-pill">{t('خصم 5%')}</span></div>
+      <div className="reward-bar"><Icon name="star" size={18} /> {reward.bar} <span className="reward-pill">{reward.pill}</span></div>
       <div className="br-grid">
         <div className="review-list">
           {r && r.data.length === 0 && (
@@ -76,7 +77,7 @@ function Reviews({ book }: { book: BookDetail }) {
       </div>
       {writing && (customer
         ? <ReviewModal books={[book]} subtitle={`${isEn ? '' : 'عن '}${quoted}${author ? ` — ${author}` : ''}`} onClose={() => setWriting(false)}
-            onDone={(reward) => toast(reward ? t('شكراً! نُشر رأيك. كود خصمك 5%: {0}', reward.code) : t('شكراً! نُشر رأيك'))} />
+            onDone={(r) => toast(reviewThanks(r))} />
         : <LoginToReview onClose={() => setWriting(false)} />)}
     </section>
   );

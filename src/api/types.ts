@@ -101,7 +101,12 @@ export interface StoreSettings {
   governorates: { name: string; areas: string[] }[];
   currency_rates?: Record<string, number> | null;
   delivery_by_area?: boolean;
+  /** What a review earns when the admin runs a "Reviewers" coupon; null = the built-in 5% for buyers. */
+  review_reward?: CouponOffer | null;
 }
+
+export interface CouponOffer { type: 'percent' | 'fixed'; value: string; min_order: string; tiers: CouponTier[] | null; ends_at: string | null }
+export type ReviewReward = CouponOffer & { code: string };
 
 /** A home banner set in Admin > Banners: a store book (with optional overrides) or custom content. */
 export interface HomeBanner {
