@@ -44,6 +44,19 @@ export interface Book {
 
 export interface BookDetail extends Book {
   description: string | null;
+  published_year?: number | null;
+  /** Two sample pages readers can open ("اقرأ أول صفحة"), and the dark quote banner. */
+  sample_page_1_url?: string | null;
+  sample_page_2_url?: string | null;
+  quote_ar?: string | null;
+  quote_en?: string | null;
+  quote_image_url?: string | null;
+  /** Edition card. */
+  publisher?: string | null;
+  edition?: string | null;
+  dimensions?: string | null;
+  language?: string | null;
+  tags?: string[];
   is_favourite: boolean;
   related: Book[];
 }
