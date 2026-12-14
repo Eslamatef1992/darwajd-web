@@ -479,7 +479,6 @@
   "هل أفادك هذا الرأي؟": "Was this review helpful?",
   "نعم": "Yes",
   "سجّل دخولك لتكتب رأيك": "Sign in to write a review",
-  "آراء القرّاء تساعد غيرهم يختارون. قيّم الكتب التي اشتريتها واحصل على خصم 5% على طلبك القادم.": "Reader reviews help others choose. Review books you bought and get 5% off your next order.",
   "خصم 5% على طلبك القادم": "5% off your next order",
   "إنشاء حساب جديد": "Create a new account",
   "اكتب رأيك": "Write a review",
@@ -525,7 +524,6 @@
   "من الرف نفسه، لكتّاب آخرين": "From the same shelf, by other authors",
   "آراء القرّاء في {0}": "Reader reviews of {0}",
   "من {0} رأي": "from {0} reviews",
-  "قيّم كتابًا اشتريته، واحصل على خصم 5% على طلبك القادم.": "Review a book you bought and get 5% off your next order.",
   "خصم 5%": "5% off",
   "لا توجد آراء بعد. كن أول من يكتب رأيه.": "No reviews yet. Be the first to write one.",
   "عرض كل الآراء ({0})": "Show all reviews ({0})",
@@ -547,7 +545,6 @@
   "الإصدارات الجديدة والعروض أول بأول": "New releases and offers as they happen",
   "موضوع رسالتك": "Subject",
   "مثلاً دينا": "e.g. Dina",
-  "رقم الهاتف": "Phone number",
   "مثلاً 0000 9000": "e.g. 9000 0000",
   "رمز الدولة": "Country code",
   "اكتب رقم الهاتف أو البريد الإلكتروني": "Enter a phone number or email",
@@ -592,5 +589,7 @@
   "الدفع يتم عبر بوابة Tap الآمنة، ولا نحتفظ ببيانات بطاقتك.": "Payment goes through the secure Tap gateway; we don't keep your card details.",
   "تختلف رسوم التوصيل حسب المنطقة وتظهر عند اختيار العنوان في صفحة الدفع": "Delivery fees depend on the area and are shown when you choose your address at checkout",
   "يُحدد حسب المنطقة": "Depends on area",
-  "الإجمالي قبل التوصيل": "Total before delivery"
+  "الإجمالي قبل التوصيل": "Total before delivery",
+  "آراء القرّاء تساعد غيرهم يختارون. سجّل دخولك واكتب رأيك في أي كتاب، وإن كنت اشتريته من وجد تحصل على خصم 5% على طلبك القادم.": "Readers' reviews help others choose. Sign in to review any book, and if you bought it from Wajd you get 5% off your next order.",
+  "اكتب رأيك في أي كتاب. وإن كنت اشتريته من وجد، تحصل على خصم 5% على طلبك القادم.": "Review any book. If you bought it from Wajd, you get 5% off your next order."
 }

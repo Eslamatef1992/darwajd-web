@@ -123,7 +123,7 @@ export function AuthorPage() {
               {a.review_count ? <span className="ar-score"><span className="star">★</span> <b className="num">{a.rating?.toFixed(1)}</b> · {t('من {0} رأي', nf.format(a.review_count))}</span> : null}
               <button type="button" className="btn btn-outline" onClick={() => setWriting(true)}><Icon name="star" size={18} /> {t('اكتب رأيك')}</button>
             </div>
-            <div className="reward-bar"><Icon name="star" size={18} /> {t('قيّم كتابًا اشتريته، واحصل على خصم 5% على طلبك القادم.')} <span className="reward-pill">{t('خصم 5%')}</span></div>
+            <div className="reward-bar"><Icon name="star" size={18} /> {t('اكتب رأيك في أي كتاب. وإن كنت اشتريته من وجد، تحصل على خصم 5% على طلبك القادم.')} <span className="reward-pill">{t('خصم 5%')}</span></div>
             {a.reviews.length === 0
               ? <p className="muted">{t('لا توجد آراء بعد. كن أول من يكتب رأيه.')}</p>
               : (

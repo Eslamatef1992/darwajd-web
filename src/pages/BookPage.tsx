@@ -50,7 +50,7 @@ function Reviews({ book }: { book: BookDetail }) {
       <div className="ar-head">
         <h2>{t('آراء القرّاء في {0}', quoted)}</h2>
       </div>
-      <div className="reward-bar"><Icon name="star" size={18} /> {t('قيّم كتابًا اشتريته، واحصل على خصم 5% على طلبك القادم.')} <span className="reward-pill">{t('خصم 5%')}</span></div>
+      <div className="reward-bar"><Icon name="star" size={18} /> {t('اكتب رأيك في أي كتاب. وإن كنت اشتريته من وجد، تحصل على خصم 5% على طلبك القادم.')} <span className="reward-pill">{t('خصم 5%')}</span></div>
       <div className="br-grid">
         <div className="review-list">
           {r && r.data.length === 0 && (

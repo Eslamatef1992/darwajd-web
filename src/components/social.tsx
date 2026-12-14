@@ -78,7 +78,7 @@ export function LoginToReview({ onClose }: { onClose: () => void }) {
     <Dialog onClose={onClose} className="center-sheet" label={t('سجّل دخولك لتكتب رأيك')}>
       <span className="sheet-icon"><Icon name="star" size={22} /></span>
       <h3>{t('سجّل دخولك لتكتب رأيك')}</h3>
-      <p className="muted">{t('آراء القرّاء تساعد غيرهم يختارون. قيّم الكتب التي اشتريتها واحصل على خصم 5% على طلبك القادم.')}</p>
+      <p className="muted">{t('آراء القرّاء تساعد غيرهم يختارون. سجّل دخولك واكتب رأيك في أي كتاب، وإن كنت اشتريته من وجد تحصل على خصم 5% على طلبك القادم.')}</p>
       <span className="reward-pill"><Icon name="star" size={12} /> {t('خصم 5% على طلبك القادم')}</span>
       <Link to={`/login?next=${encodeURIComponent(next)}`} className="btn btn-primary btn-block">{t('تسجيل الدخول')}</Link>
       <Link to={`/register?next=${encodeURIComponent(next)}`} className="btn btn-outline btn-block">{t('إنشاء حساب جديد')}</Link>
