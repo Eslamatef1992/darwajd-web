@@ -240,6 +240,7 @@ export function BookPage() {
   const title = loc(b.title_ar, b.title_en);
   const authorName = b.author_name ? loc(b.author_name, b.author_name_en) : '';
   const pages = [b.sample_page_1_url, b.sample_page_2_url].filter((x): x is string => !!x);
+  const readLabel = pages.length > 1 ? t('اقرأ أول صفحتين') : t('اقرأ أول صفحة');
   const paragraphs = (b.description ?? '').split(/\n\s*\n|\n/).map((x) => x.trim()).filter(Boolean);
   const quote = loc(b.quote_ar ?? '', b.quote_en ?? null);
   const q = (x: string) => (isEn ? `“${x}”` : `«${x}»`);
@@ -277,7 +278,7 @@ export function BookPage() {
             {b.author_name && <div className="by">{t('بقلم')} {b.author_slug ? <Link to={`/authors/${b.author_slug}`}>{authorName}</Link> : authorName}</div>}
             {b.review_count > 0 && <a href="#reviews" className="bk-rating"><StarRow value={b.rating ?? 0} size={16} /> <span className="num">{t('{0} · {1} رأي', (b.rating ?? 0).toFixed(1), nf.format(b.review_count))}</span></a>}
             {paragraphs[0] && <p className="bk-lead">{paragraphs[0]}</p>}
-            {pages.length > 0 && <button type="button" className="btn btn-cream bk-read" onClick={() => setReading(0)}><Icon name="file" size={18} /> {t('اقرأ أول صفحة')}</button>}
+            {pages.length > 0 && <button type="button" className="btn btn-cream bk-read" onClick={() => setReading(0)}><Icon name="file" size={18} /> {readLabel}</button>}
             <hr />
             <div className="bk-price"><Price book={b} large /></div>
             {b.stock_status !== 'in' && <StockStatusLabel status={b.stock_status} />}
@@ -334,7 +335,7 @@ export function BookPage() {
               {quote && <blockquote>{q(quote)}</blockquote>}
               <div className="src">{t('— من')} {q(title)}{authorName ? t('، {0}', authorName) : ''}</div>
               {pages.length > 0
-                ? <button type="button" className="btn btn-cream" onClick={() => setReading(0)}><Icon name="file" size={18} /> {t('اقرأ أول صفحة')}</button>
+                ? <button type="button" className="btn btn-cream" onClick={() => setReading(0)}><Icon name="file" size={18} /> {readLabel}</button>
                 : <a href="#top" className="btn btn-cream" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Icon name="bag" size={18} /> {t('أضف إلى السلة')}</a>}
             </div>
             <div className="cv">
