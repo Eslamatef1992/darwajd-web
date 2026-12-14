@@ -590,6 +590,7 @@
   "{0} متوفرة الآن": "{0} available now",
   "اختر المحافظة أولاً": "Choose a governorate first",
   "الدفع يتم عبر بوابة Tap الآمنة، ولا نحتفظ ببيانات بطاقتك.": "Payment goes through the secure Tap gateway; we don't keep your card details.",
-  "(حسب المنطقة)": "(depends on area)",
-  "تختلف رسوم التوصيل حسب المنطقة وتظهر عند اختيار العنوان في صفحة الدفع": "Delivery fees depend on the area and are shown when you choose your address at checkout"
+  "تختلف رسوم التوصيل حسب المنطقة وتظهر عند اختيار العنوان في صفحة الدفع": "Delivery fees depend on the area and are shown when you choose your address at checkout",
+  "يُحدد حسب المنطقة": "Depends on area",
+  "الإجمالي قبل التوصيل": "Total before delivery"
 }

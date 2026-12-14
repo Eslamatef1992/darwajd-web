@@ -44,12 +44,15 @@ export function CouponBox() {
 }
 
 export function Totals({ q, byArea }: { q: Quote; byArea?: boolean }) {
+  // With fees per area and no area chosen yet, the fee is unknown: leave it out of the total instead of guessing.
+  const pending = byArea && toFils(q.delivery_fee) > 0;
+  const total = pending ? (toFils(q.total) - toFils(q.delivery_fee)) / 1000 : q.total;
   return (
     <>
       <div className="line"><span>{t('المجموع الفرعي')}</span><span className="num">{kwd(q.subtotal)}</span></div>
       {toFils(q.discount) > 0 && <div className="line" style={{ color: 'var(--green-dark)' }}><span>{t('الخصم')}</span><span className="num">−{kwd(q.discount)}</span></div>}
-      <div className="line"><span>{t('التوصيل')}{byArea && toFils(q.delivery_fee) > 0 && <small className="muted"> {t('(حسب المنطقة)')}</small>}</span><span className="num">{toFils(q.delivery_fee) === 0 ? t('مجاني') : kwd(q.delivery_fee)}</span></div>
-      <div className="line total"><span>{t('الإجمالي')}</span><span className="num">{kwd(q.total)}</span></div>
+      <div className="line"><span>{t('التوصيل')}</span>{pending ? <span className="small muted">{t('يُحدد حسب المنطقة')}</span> : <span className="num">{toFils(q.delivery_fee) === 0 ? t('مجاني') : kwd(q.delivery_fee)}</span>}</div>
+      <div className="line total"><span>{pending ? t('الإجمالي قبل التوصيل') : t('الإجمالي')}</span><span className="num">{kwd(total)}</span></div>
     </>
   );
 }
